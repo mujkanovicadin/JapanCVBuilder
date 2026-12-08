@@ -4,7 +4,15 @@ Make a correctly formatted Japanese rirekisho (履歴書, CV) from English-frien
 
 You pick statuses from dropdowns ("graduated", "expected to graduate", "left for personal reasons"); the app writes the Japanese the way recruiters expect: 入学 / 卒業 / 修了見込み, 一身上の都合により退社, 現在に至る, 以上, Japanese-era dates (令和元年), and age (満). The output follows the 2021 Ministry of Health, Labour and Welfare template and prints on two A4 pages.
 
-Privacy: there is no server. Data is stored only in the browser (localStorage) and in JSON files you export yourself.
+Privacy: the CV never leaves the browser. It is stored in localStorage (one copy per account) and in JSON files you export yourself. Accounts (Supabase) hold only the email, sign-in details and the two-factor factor.
+
+## Pages
+
+- `/` landing page: a sample rirekisho with red-pen notes, a scroll walkthrough, live checks, supported countries, privacy, printing, FAQ.
+- `/signup`, `/login`, `/forgot`: email and password or Google, then a required authenticator-app code (TOTP 2FA).
+- `/app`: the editor. Only opens for a signed-in account that has passed two-factor.
+
+Accounts need two environment variables. Without them the landing page works and the account pages say accounts are off. See [SETUP_AUTH.md](SETUP_AUTH.md).
 
 ## Run it
 
@@ -12,15 +20,16 @@ Requires Node.js 20 or newer.
 
 ```bash
 npm install
-npm run dev        # open http://localhost:5173
-npm test           # 48 unit tests for the rule engine
+cp .env.example .env.local   # then fill in the Supabase values
+npm run dev        # open http://localhost:5179
+npm test           # 80 unit tests (rules, names, accounts)
 npm run build      # type-check and build static files into dist/
 ```
 
 ## How to test it by hand (5 minutes)
 
-1. `npm run dev`, open the URL.
-2. Click **Load sample**. The right side shows a filled rirekisho for a fictional person.
+1. `npm run dev`, open the URL, click **Start free**, create an account and add an authenticator app.
+2. In the editor, click **Load sample**. The right side shows a filled rirekisho for a fictional person.
 3. Check the rules:
    - Switch **Date style** between Western and Japanese era. All dates change together; May 2019 shows 令和元.
    - In Education, change the Nagoya graduate school's outcome to **Graduated**. The Checks panel shows an error (end date is in the future). Set it back to **Expected**: the row reads 修了見込み.
@@ -28,7 +37,7 @@ npm run build      # type-check and build static files into dist/
    - Delete all jobs. The 職歴 section shows なし.
    - Type latin letters in **Name reading**. The Checks panel asks for kana.
 4. Upload a photo. Adjust zoom and position in the cropper, click **Use photo**; it appears in the photo box.
-   Type "Ana Petrović" or "Ана Петровић" in the name helper and click **Suggest katakana**.
+   In the name helper pick a language and type a name ("Nguyễn Văn An" in Vietnamese, "José García" in Spanish, "Ana Petrović" in Bosnian/Croatian/Serbian), then click **Suggest katakana**.
    On a school, choose a country: its name appears in brackets, and typing only a year pre-fills that country's usual month.
 5. Refresh the page. Your data is still there (auto-save).
 6. **Export JSON**, click **New**, then **Import JSON** with the file. Everything comes back.
@@ -45,13 +54,23 @@ src/lib/          pure TypeScript, no React, fully unit-tested
   storage.ts      localStorage auto-save, JSON import/export with shape checks
   sample.ts       fictional demo data
   countries.ts    foreign school countries, typical school-year months, degree names
+  names.ts        name to katakana for English, Vietnamese, Spanish, Portuguese, Indonesian, Nepali and more
   katakana.ts     Bosnian/Croatian/Serbian name to katakana, katakana to hiragana
+  supabase.ts     Supabase client (null when not configured)
+  authStep.ts     signed-out / add 2FA / enter code / ready, plus redirect and password rules
+  useAuth.ts      React hook that follows the session
+  router.ts       small History API router
+  demoPeople.ts   fictional sample people for the landing page
   photo.ts        3:4 crop maths for the photo
 src/components/
   Form.tsx        controlled form, English labels with the Japanese term
   Preview.tsx     two A4 pages, sized in millimetres
   PhotoCropper.tsx  crop preview with zoom and position sliders
-src/App.tsx       state, toolbar, checks panel
+src/pages/
+  Landing.tsx     landing page
+  Auth.tsx        sign-up, log-in, reset, 2FA setup and code entry
+  Editor.tsx      state, toolbar, checks panel, account menu
+src/App.tsx       routes
 src/styles.css    screen layout + @media print rules
 tests/            Vitest tests for src/lib
 ```
@@ -61,7 +80,8 @@ Design decisions worth mentioning in an interview:
 - **Logic separated from UI.** Everything that can be wrong lives in `src/lib` and is unit-tested; React only displays it.
 - **Shared constants.** Row capacities in `history.ts` drive both the layout and the overflow check, so they can't disagree.
 - **Print with CSS instead of a PDF library.** The browser's print engine renders Japanese fonts correctly, keeping the bundle small (about 77 kB gzipped).
-- **No backend.** No personal data leaves the device, which removes privacy-law obligations for a v1.
+- **No CV backend.** Accounts live in Supabase, but the CV stays on the device, so a leak of the account database exposes no CVs.
+- **2FA is required, not offered.** The editor only opens at assurance level aal2; the step logic is a pure function with tests.
 
 ## Design
 
@@ -69,7 +89,7 @@ The app chrome (toolbar, editor, checks) was restyled in v0.3. The printed A4 do
 - **Light theme only, on purpose.** People fill in a paper form here and the preview is white paper, so the editor is a light desk around it.
 - **One accent colour.** Indigo, like the ink on Japanese stationery. Vermilion is kept for the seal logo and for errors, so red always means "look here".
 - **The seal.** The logo is a small hanko-style stamp with 履, set in the same Mincho typeface as the printed form, so the UI and the document belong together.
-- **Type.** IBM Plex Sans, self-hosted in `public/fonts` (66 kB, Latin and Latin Extended, so č, ć, đ and ž render). Japanese text falls back to the system gothic.
+- **Type.** IBM Plex Sans, self-hosted in `public/fonts` (Latin, Latin Extended and Vietnamese, so č, đ and ễ render). Japanese text falls back to the system gothic.
 - **Sticky preview.** On wide screens the paper stays in view while you scroll the form, so every edit is visible right away.
 - **Checks panel** groups problems into "Fix before printing" and "Worth a look" and changes colour by state (green, ochre, red).
 - Radius rule: controls 6px, panels 10px. Buttons have hover, focus, pressed and disabled states; motion is limited to short colour changes and switches off under reduced motion.
@@ -79,6 +99,12 @@ See COMPETITORS.md for the reasoning. In short: competitors give PDFs away, so t
 - AI writing assistant: English bullet points to Japanese motivation and self-PR, with back-translation (Claude API, paid feature; needs approval for API costs).
 - Job-history document (職務経歴書).
 - Interface in Vietnamese, Chinese, Nepali and Indonesian.
+- 2FA recovery codes (Supabase support is still experimental).
+
+## Added in v0.4
+- Landing page, accounts with Google sign-in and required two-factor codes.
+- Name helper for many languages, not only Bosnian/Croatian/Serbian. About 45 school countries.
+- Full design notes in DESIGN.md.
 
 ## Added in v0.2
 - Foreign education helper: country per school (printed in brackets for foreign schools), typical school-year months pre-filled per country, degree names such as 学士（経済学）.

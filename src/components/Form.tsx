@@ -9,7 +9,8 @@
  */
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { COUNTRIES, DEGREE_FIELDS, findCountry, typicalMonths, type DegreeLevel } from "../lib/countries";
-import { bcsToKatakana, toHiragana } from "../lib/katakana";
+import { toHiragana } from "../lib/katakana";
+import { NAME_LANGUAGES, nameToKatakana, type NameLanguage } from "../lib/names";
 import { newId } from "../lib/storage";
 import { PhotoCropper } from "./PhotoCropper";
 import type {
@@ -106,6 +107,7 @@ const removeAt = <T,>(list: T[], index: number): T[] => list.filter((_, i) => i 
 export function Form({ value: r, onChange }: Props) {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [latinName, setLatinName] = useState("");
+  const [nameLang, setNameLang] = useState<NameLanguage>("en");
 
   const set = <K extends keyof Rirekisho>(key: K, v: Rirekisho[K]) => onChange({ ...r, [key]: v });
   const text = (key: keyof Rirekisho) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -121,9 +123,9 @@ export function Form({ value: r, onChange }: Props) {
     e.target.value = ""; // allow choosing the same file again
   }
 
-  /** Fill name (katakana) and furigana (hiragana) from a Latin or Cyrillic BCS spelling. */
+  /** Fill name (katakana) and furigana (hiragana) from the name as spelled in its own language. */
   function suggestKatakana() {
-    const kana = bcsToKatakana(latinName);
+    const kana = nameToKatakana(latinName, nameLang);
     if (kana) onChange({ ...r, name: kana, furigana: toHiragana(kana) });
   }
 
@@ -145,19 +147,32 @@ export function Form({ value: r, onChange }: Props) {
       <section>
         <h2>Personal details <span className="ja" lang="ja">個人情報</span></h2>
         <div className="helper">
-          <Field
-            label="Name helper: Bosnian / Croatian / Serbian spelling"
-            hint="Type your name in Latin or Cyrillic letters to get a katakana suggestion. Check it against your residence card."
-          >
-            <span className="row">
-              <input value={latinName} onChange={(e) => setLatinName(e.target.value)} placeholder="e.g. Ana Petrović" />
-              <button type="button" onClick={suggestKatakana} disabled={!latinName.trim()}>
-                Suggest katakana
-              </button>
+          <p className="helper-title">Name helper: get your name in katakana</p>
+          <div className="row">
+            <Field label="Spelling of">
+              <select value={nameLang} onChange={(e) => setNameLang(e.target.value as NameLanguage)}>
+                {NAME_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Your name in the alphabet">
+              <input value={latinName} onChange={(e) => setLatinName(e.target.value)} placeholder="e.g. Nguyễn Văn An" />
+            </Field>
+          </div>
+          <div className="helper-foot">
+            <button type="button" onClick={suggestKatakana} disabled={!latinName.trim()}>
+              Suggest katakana
+            </button>
+            <span className="field-hint">
+              A suggestion: check it against your residence card. Names written in kanji (Chinese, Taiwanese, many
+              Korean names) use the kanji instead.
             </span>
-          </Field>
+          </div>
         </div>
-        <Field label="Name (氏名)" hint="Katakana (e.g. ペトロヴィッチ　アナ) or the alphabet, as in your residence card.">
+        <Field label="Name (氏名)" hint="Katakana (e.g. グエン　ヴァン　アン), kanji, or the alphabet, as on your residence card.">
           <input value={r.name} onChange={text("name")} />
         </Field>
         <Field label="Name reading (ふりがな)" hint="Hiragana or katakana only.">
@@ -219,8 +234,12 @@ export function Form({ value: r, onChange }: Props) {
               label="Country (国)"
               hint={
                 e.country && e.country !== "JP"
-                  ? `Printed in brackets after the school name so Japanese readers know where it is. High school here: ${findCountry(e.country)?.highSchoolTerms}.`
-                  : "Foreign schools get the country added in brackets."
+                  ? `Printed in brackets after the school name so Japanese readers know where it is.${
+                      findCountry(e.country)?.highSchoolTerms
+                        ? ` High school here: ${findCountry(e.country)?.highSchoolTerms}.`
+                        : ""
+                    }`
+                  : "Foreign schools get the country added in brackets. Not listed? Add the country after the school name."
               }
             >
               <select value={e.country} onChange={(ev) => setEdu(i, { country: ev.target.value })}>
@@ -270,7 +289,7 @@ export function Form({ value: r, onChange }: Props) {
                 />
               </Field>
             </div>
-            {e.country && (
+            {e.country && typicalMonths(e.country, e.level !== "highschool") && (
               <p className="field-hint">
                 Months start at the typical school year for this country. Change them if yours were different.
               </p>

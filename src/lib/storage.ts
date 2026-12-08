@@ -3,11 +3,16 @@
  *  - auto-save to localStorage so a refresh doesn't lose work
  *  - export/import as a JSON file to move between devices or keep backups
  * No data is sent to any server.
+ *
+ * Each account gets its own key, so two people who share a computer don't see
+ * each other's rirekisho after logging in. A copy saved before accounts existed
+ * (the old shared key) is handed to the first account that logs in on that browser.
  */
 import { today } from "./dates";
 import type { Rirekisho } from "./types";
 
-const KEY = "rirekisho-maker:v1";
+const LEGACY_KEY = "rirekisho-maker:v1";
+const keyFor = (userId: string) => `${LEGACY_KEY}:${userId}`;
 
 export function emptyRirekisho(): Rirekisho {
   return {
@@ -59,9 +64,16 @@ export function parseRirekisho(json: string): Rirekisho {
 /** Defaults for education fields added after v0.1. */
 const EDUCATION_DEFAULTS = { country: "", degree: "" as const, degreeField: "" };
 
-export function loadSaved(): Rirekisho | null {
+export function loadSaved(userId: string): Rirekisho | null {
   try {
-    const raw = localStorage.getItem(KEY);
+    let raw = localStorage.getItem(keyFor(userId));
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_KEY);
+      if (raw) {
+        localStorage.setItem(keyFor(userId), raw);
+        localStorage.removeItem(LEGACY_KEY);
+      }
+    }
     return raw ? parseRirekisho(raw) : null;
   } catch {
     return null;
@@ -69,17 +81,17 @@ export function loadSaved(): Rirekisho | null {
 }
 
 /** Returns false if the browser refused (e.g. storage full because of a large photo). */
-export function save(r: Rirekisho): boolean {
+export function save(userId: string, r: Rirekisho): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(r));
+    localStorage.setItem(keyFor(userId), JSON.stringify(r));
     return true;
   } catch {
     return false;
   }
 }
 
-export function clearSaved(): void {
-  localStorage.removeItem(KEY);
+export function clearSaved(userId: string): void {
+  localStorage.removeItem(keyFor(userId));
 }
 
 /** Short random id for list items (React keys). */
