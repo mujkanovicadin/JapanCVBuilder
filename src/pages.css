@@ -10,8 +10,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /*
  * Landing palette: Japanese stationery on a sunny desk.
- *   sun     the hopeful field (hero, journey, closing) and text selection
- *   sky     the ID-photo backdrop, used as the desk the paper lies on
+ *   sun     the highlighter: small, bright marks on the words that matter
+ *   sun-pale the warm field for the journey and closing bands
+ *   sky     the ID-photo backdrop; sky-pale is the desk under the hero
  *   indigo  ink: actions, the one dark band
  *   pen     vermilion marks; --pen-dark is the readable pen on yellow
  */
@@ -20,6 +21,8 @@ a { color: var(--accent); text-underline-offset: 3px; }
   --sun-pale: #fff4d1;
   --sun-ink: #5c4a12;
   --sky: #dce7f7;
+  --sky-pale: #edf3fc;
+  --slate: #4a5568;
   --indigo-deep: #1f2d6b;
   --pen-dark: #9e1f17;
   background: var(--paper);
@@ -73,36 +76,37 @@ a { color: var(--accent); text-underline-offset: 3px; }
   min-height: calc(100dvh - var(--bar-h));
   padding: 40px 0 0 max(24px, calc((100vw - 1400px) / 2 + 40px));
   overflow: hidden;
-  background: var(--sun);
+  background: var(--sky-pale);
 }
 .hero-copy { padding-top: 28px; padding-bottom: 40px; }
 .hero h1 {
   margin: 0 0 34px; font-size: clamp(42px, 4.5vw, 62px); line-height: 1.04;
   letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; color: var(--ink);
 }
-/* "one page", underlined by the same red pen that marks the form. */
-.pen-under { position: relative; white-space: nowrap; }
-.pen-under svg { position: absolute; left: -2%; bottom: -0.16em; width: 104%; height: 0.32em; overflow: visible; }
-.pen-under path { fill: none; stroke: var(--vermilion); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+/* "one page" gets the highlighter, the same stroke as the active walkthrough step. */
+.mark-hl {
+  white-space: nowrap; padding: 0 0.06em; margin: 0 -0.06em;
+  background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 90% / 100% 46%;
+}
 .hero-sub { margin: 0 0 30px; max-width: 36ch; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
 .hero-sub [lang="ja"] { font-family: var(--mincho); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: 14px; }
-.hero-promise { margin: 0 0 40px; font-size: 15px; font-weight: 500; color: var(--sun-ink); }
+.hero-promise { margin: 0 0 40px; font-size: 15px; font-weight: 500; color: var(--slate); }
 
 .picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.picker-label { width: 100%; font-size: 14px; font-weight: 500; color: var(--sun-ink); }
+.picker-label { width: 100%; font-size: 14px; font-weight: 500; color: var(--slate); }
 .chip {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
   min-height: 40px; padding: 0 14px 0 6px; font-size: 15px; border-radius: 999px;
-  background: rgb(255 255 255 / 0.72); border-color: rgb(92 74 18 / 0.22);
+  background: #fff; border-color: var(--rule-strong);
   transition: background 160ms, transform 160ms ease-out;
 }
-.chip:hover { background: #fff; transform: translateY(-1px); }
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
 .chip img { width: 28px; height: 28px; border-radius: 50%; background: var(--sky); }
 .chip.on { background: var(--indigo-deep); border-color: var(--indigo-deep); color: #fff; }
 /* While the hero plays by itself, the active chip fills up until the next sample. */
 .chip.on.cycling {
-  background-image: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18));
+  background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16));
   background-repeat: no-repeat; background-size: 0% 100%;
   animation: chip-fill var(--cycle) linear forwards;
 }
@@ -112,17 +116,17 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hero-stage { position: relative; height: calc(100dvh - var(--bar-h) - 40px); min-height: 560px; overflow: hidden; }
 .hero-stage::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; z-index: 2;
-  background: linear-gradient(to bottom, rgb(255 200 61 / 0), var(--sun));
+  background: linear-gradient(to bottom, rgb(237 243 252 / 0), var(--sky-pale));
 }
 .specimen .pages { zoom: 1; gap: 0; align-items: flex-start; }
 .specimen .page + .page { display: none; }
 .specimen .page { box-shadow: 0 24px 60px rgb(27 34 48 / 0.16), 0 2px 6px rgb(27 34 48 / 0.08); }
 .hero-paper { position: absolute; left: 236px; top: 0; }
-.hero-paper .page { box-shadow: 0 30px 60px rgb(122 82 0 / 0.28), 0 3px 8px rgb(122 82 0 / 0.18); }
+.hero-paper .page { box-shadow: 0 30px 60px rgb(31 45 107 / 0.16), 0 3px 8px rgb(31 45 107 / 0.1); }
 .hero-paper .pages { zoom: 0.86; }
 .sample-tag {
   position: absolute; left: 0; bottom: 24px; z-index: 3; width: 210px; margin: 0;
-  font-size: 13px; color: var(--sun-ink);
+  font-size: 13px; color: var(--slate);
 }
 
 /* Hanko stamps: pressed onto the hero paper, and at the end of the journey. */
@@ -156,7 +160,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .pen-loop path { fill: none; stroke: var(--vermilion); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* ---------- landing: walkthrough ---------- */
-.walk-band { background: var(--sky); }
+.walk-band { background: var(--paper); }
 .walk {
   display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 72px;
   max-width: 1360px; margin: 0 auto; padding: 120px 40px 80px;
@@ -199,7 +203,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 .checks-band {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 64px; align-items: center;
-  background: var(--paper);
+  background: var(--sky-pale);
 }
 .demo-checks { font-size: 16px; box-shadow: 0 18px 40px rgb(179 38 30 / 0.1); }
 
@@ -243,7 +247,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .privacy dt { font-weight: 600; font-size: 19px; margin-bottom: 4px; }
 .privacy dd { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 55ch; }
 
-.print { background: var(--sky); }
+.print { background: var(--sky-pale); }
 .print ol { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; max-width: 62ch; }
 .print li {
   counter-increment: step; position: relative; padding: 0 0 20px 48px; font-size: 19px; line-height: 1.55; color: var(--ink-2);
@@ -273,13 +277,13 @@ a { color: var(--accent); text-underline-offset: 3px; }
 /* Closing band: back to the sun, with the sample people and an empty place for you. */
 .closing {
   padding: 112px max(24px, calc((100vw - 1240px) / 2 + 40px));
-  background: var(--sun); color: var(--ink); text-align: center;
+  background: var(--sun-pale); color: var(--ink); text-align: center;
 }
 .closing h2 { font-size: clamp(38px, 4.6vw, 64px); }
 .closing p { margin: 0 auto 34px; font-size: 20px; color: var(--sun-ink); }
 .closing-faces { display: flex; justify-content: center; margin-bottom: 28px; }
 .closing-faces img, .closing-faces .you {
-  width: 72px; height: 72px; border-radius: 50%; border: 4px solid var(--sun); background: var(--sky);
+  width: 72px; height: 72px; border-radius: 50%; border: 4px solid var(--sun-pale); background: var(--sky);
 }
 .closing-faces > * + * { margin-left: -16px; }
 .closing-faces .you {
@@ -350,7 +354,7 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   .note { animation: note-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both; }
   .pen-loop.moving { transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1); }
   .walk-steps li { transition: color 240ms ease-out; }
-  .pen-under path { animation: pen-draw 700ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both; }
+  .mark-hl { animation: hl-sweep 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both; }
   /* The stamp lands after the three notes: a quick press, a slight bounce. */
   .hero-stamp { animation: stamp-in 420ms cubic-bezier(0.16, 1, 0.3, 1) 1250ms both; }
   .journey .road-line path { stroke-dashoffset: 1; }
@@ -366,6 +370,7 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   to { opacity: 0.9; transform: scale(1) rotate(var(--r, -14deg)); }
 }
 @keyframes pen-draw { from { stroke-dashoffset: 1; } }
+@keyframes hl-sweep { from { background-size: 0% 46%; } }
 @keyframes dot-in { from { opacity: 0; } }
 @keyframes note-in { from { opacity: 0; transform: translateY(6px); } }
 
@@ -387,7 +392,7 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   .leaders { display: none; }
   .sample-tag { position: static; order: 3; width: auto; margin: 4px 0 0; }
   .walk { grid-template-columns: 1fr; gap: 16px; padding: 64px 20px 40px; }
-  .walk-stage { top: var(--bar-h); z-index: 1; padding: 8px 0; background: var(--sky); }
+  .walk-stage { top: var(--bar-h); z-index: 1; padding: 8px 0; background: var(--paper); }
   .walk-paper .pages { zoom: 0.5; }
   .walk-steps li { min-height: 46vh; }
   .walk-steps h3 { font-size: 24px; }

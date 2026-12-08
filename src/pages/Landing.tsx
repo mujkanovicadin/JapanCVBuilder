@@ -193,12 +193,7 @@ function Hero({
       <div className="hero-copy">
         <h1>
           Your job in Japan starts with{" "}
-          <span className="pen-under">
-            one page
-            <svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M3,11 C40,4 80,5 120,8 C150,10 175,6 197,4" pathLength={1} />
-            </svg>
-          </span>
+          <span className="mark-hl">one page</span>
           .
         </h1>
         <p className="hero-sub">
@@ -692,7 +687,9 @@ export function Landing({ auth }: { auth: AuthState }) {
             ))}
             <span className="you">You?</span>
           </div>
-          <h2 id="closing-title">Your rirekisho could be next.</h2>
+          <h2 id="closing-title">
+            Your rirekisho could be <span className="mark-hl">next</span>.
+          </h2>
           <p>Free, in English, and ready to print the day you apply.</p>
           <a className="btn primary big" href={ready ? "/app" : "/signup"} onClick={linkTo(ready ? "/app" : "/signup")}>
             {ready ? "Open your rirekisho" : "Start my rirekisho, free"}
