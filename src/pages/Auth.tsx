@@ -50,7 +50,7 @@ function Sheet({ title, lead, children }: { title: string; lead?: ReactNode; chi
         <span className="seal" aria-hidden="true">
           履
         </span>
-        Rirekisho Maker
+        Japan CV Builder
       </a>
       <section className="auth-sheet" aria-labelledby="auth-title">
         <h1 id="auth-title">{title}</h1>
@@ -358,7 +358,7 @@ function Enroll({ auth, next }: { auth: AuthState; next: string }) {
       </ol>
       <div className="qr">
         {factor ? (
-          <img src={factor.qr} alt="QR code to add Rirekisho Maker to your authenticator app" width={180} height={180} />
+          <img src={factor.qr} alt="QR code to add Japan CV Builder to your authenticator app" width={180} height={180} />
         ) : (
           <div className="qr-placeholder" aria-label="Preparing the QR code" />
         )}
@@ -411,7 +411,7 @@ export function AuthPage({ mode, auth, next }: Props) {
 
   if (!authConfigured) {
     return (
-      <Sheet title="Accounts aren't switched on yet" lead="This copy of Rirekisho Maker has no sign-in service connected.">
+      <Sheet title="Accounts aren't switched on yet" lead="This copy of Japan CV Builder has no sign-in service connected.">
         <p className="auth-small">
           The site owner needs to add the Supabase settings described in SETUP_AUTH.md, then redeploy.
         </p>

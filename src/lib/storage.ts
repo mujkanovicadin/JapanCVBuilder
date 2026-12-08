@@ -50,7 +50,7 @@ export function parseRirekisho(json: string): Rirekisho {
     throw new Error("This file is not valid JSON.");
   }
   if (typeof data !== "object" || data === null || (data as { version?: unknown }).version !== 1) {
-    throw new Error("This is not a Rirekisho Maker file (version 1).");
+    throw new Error("This is not a Japan CV Builder file (version 1).");
   }
   const merged = { ...emptyRirekisho(), ...(data as Partial<Rirekisho>) };
   for (const key of ["education", "work", "licenses"] as const) {

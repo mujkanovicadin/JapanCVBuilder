@@ -70,7 +70,7 @@ export function Editor({ user }: { user: User }) {
             履
           </span>
           <div>
-            <strong>Rirekisho Maker</strong>
+            <strong>Japan CV Builder</strong>
             <span>Japanese CV from English input. Your data stays in this browser.</span>
           </div>
         </div>

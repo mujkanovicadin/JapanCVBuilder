@@ -35,7 +35,7 @@ Japanese CV tools assume a Japanese user. This one starts from English choices (
 
 ## Brand Commitments
 
-- Name: Rirekisho Maker.
+- Name: Japan CV Builder.
 - Logo: vermilion hanko-style seal with 履, set in Mincho.
 - Plain, direct English copy; Japanese terms shown next to English labels.
 

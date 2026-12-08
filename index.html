@@ -2,12 +2,59 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>履</text></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rirekisho Maker: Japanese CV from English input</title>
+    <title>Japan CV Builder: free rirekisho (履歴書) maker in English</title>
+    <meta
+      name="description"
+      content="Make a Japanese CV (rirekisho, 履歴書) in English, free. Japan CV Builder writes the Japanese recruiters expect, turns your name into katakana, checks every box and prints on A4."
+    />
+    <link rel="canonical" href="https://japan-cv-builder.vercel.app/" />
+    <meta name="theme-color" content="#ffc83d" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%226%22 y=%226%22 width=%2288%22 height=%2288%22 rx=%2210%22 fill=%22%23fff%22 stroke=%22%23b3261e%22 stroke-width=%228%22/><text x=%2250%22 y=%2272%22 font-size=%2262%22 text-anchor=%22middle%22 fill=%22%23b3261e%22 font-family=%22serif%22>履</text></svg>" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Japan CV Builder" />
+    <meta property="og:title" content="Japan CV Builder: your rirekisho (履歴書), written for you" />
+    <meta property="og:description" content="Answer in English. Get the Japanese CV recruiters expect, checked and ready to print. Free." />
+    <meta property="og:url" content="https://japan-cv-builder.vercel.app/" />
+    <meta property="og:image" content="https://japan-cv-builder.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Japan CV Builder",
+            "alternateName": ["Rirekisho maker", "履歴書メーカー", "Japanese resume builder"],
+            "url": "https://japan-cv-builder.vercel.app/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Any (web browser)",
+            "inLanguage": ["en", "ja"],
+            "description": "Free tool that turns English answers into a Japanese rirekisho (履歴書) on the 2021 MHLW template, printed on A4.",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              { "@type": "Question", "name": "Is it really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Making, saving and printing your rirekisho costs nothing." } },
+              { "@type": "Question", "name": "Do companies accept a typed rirekisho?", "acceptedAnswer": { "@type": "Answer", "text": "Many accept a typed rirekisho or a PDF. Check the job posting. If it asks for handwriting, use this as your draft." } },
+              { "@type": "Question", "name": "Which template does it follow?", "acceptedAnswer": { "@type": "Answer", "text": "The 2021 template from Japan's Ministry of Health, Labour and Welfare (厚生労働省), on two A4 pages. Gender is optional on it." } }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Japan CV Builder: free rirekisho (履歴書) maker in English</h1>
+      <p>Answer in English and get a Japanese CV on the official A4 template. This page needs JavaScript.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

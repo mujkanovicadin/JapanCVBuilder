@@ -32,7 +32,7 @@ const base = (): Omit<Rirekisho, "name" | "furigana" | "education" | "work" | "l
   wishes: "貴社の規定に従います。",
 });
 
-export const DEMO_PEOPLE: DemoPerson[] = [
+const PEOPLE: DemoPerson[] = [
   {
     id: "vn",
     country: "Vietnam",
@@ -129,3 +129,6 @@ export const DEMO_PEOPLE: DemoPerson[] = [
     ],
   },
 ];
+
+/** Each sample gets a cartoon ID photo (public/avatars, made by scripts/avatars.mjs). */
+export const DEMO_PEOPLE: DemoPerson[] = PEOPLE.map((p) => ({ ...p, doc: { ...p.doc, photo: `/avatars/${p.id}.svg` } }));

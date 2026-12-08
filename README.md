@@ -1,4 +1,4 @@
-# Rirekisho Maker
+# Japan CV Builder (rirekisho maker)
 
 Make a correctly formatted Japanese rirekisho (履歴書, CV) from English-friendly input. Built for international students and foreign professionals job hunting in Japan.
 

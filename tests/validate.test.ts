@@ -45,7 +45,7 @@ describe("parseRirekisho", () => {
     expect(parseRirekisho(JSON.stringify(sampleRirekisho()))).toEqual(sampleRirekisho());
   });
   it("rejects other JSON files with a readable message", () => {
-    expect(() => parseRirekisho("{}")).toThrow("not a Rirekisho Maker file");
+    expect(() => parseRirekisho("{}")).toThrow("not a Japan CV Builder file");
     expect(() => parseRirekisho("not json")).toThrow("not valid JSON");
   });
 });

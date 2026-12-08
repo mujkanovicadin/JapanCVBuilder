@@ -1,6 +1,6 @@
 # Switching on accounts
 
-Rirekisho Maker uses Supabase for sign-up, log-in, Google sign-in and two-factor codes. Until the two settings below exist, the site still builds and the landing page works, but `/signup`, `/login` and `/app` show "Accounts aren't switched on yet".
+Japan CV Builder uses Supabase for sign-up, log-in, Google sign-in and two-factor codes. Until the two settings below exist, the site still builds and the landing page works, but `/signup`, `/login` and `/app` show "Accounts aren't switched on yet".
 
 Supabase's free plan covers this. Nothing here needs a card.
 

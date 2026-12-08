@@ -1,13 +1,19 @@
 # Design
 
-Rirekisho Maker looks like a desk with a Japanese form on it, and a teacher's red pen. Everything the app adds sits on grey; the rirekisho itself is white paper in Mincho, the way it will print.
+Japan CV Builder looks like a desk with a Japanese form on it, and a teacher's red pen. Everything the app adds sits on grey; the rirekisho itself is white paper in Mincho, the way it will print.
 
 ## World
 
-- **Desk and paper.** The page ground is desk grey (`--desk`). Panels, the auth sheet and the paper are near-white (`--paper`). Bands on the landing page alternate desk and paper; there are no cards floating on cards.
-- **Indigo for actions.** `--accent` (#27407a) is the only action colour: primary buttons, links, focus rings, the closing band.
-- **Vermilion for marks.** `--vermilion` (#b3261e) is the hanko seal and the red pen: loops, leader lines, numbered notes, errors. It never fills a button.
+Japanese stationery on a sunny desk. The landing page is warm and hopeful; the editor stays calm (desk grey and paper) because people work there for a long time.
+
+- **Sun (landing).** `--sun` #ffc83d owns the hero, the closing band and text selection; `--sun-pale` #fff4d1 the journey band. Secondary text on yellow is `--sun-ink` #5c4a12, never grey.
+- **Sky.** `--sky` #dce7f7 is the ID-photo backdrop, reused as the desk under the walkthrough and printing sections.
+- **Indigo for actions.** `--accent` #27407a fills buttons and links; `--indigo-deep` #1f2d6b owns the one dark band (countries) and selected chips.
+- **Vermilion for marks.** `--vermilion` #b3261e is the hanko seal, stamps and the red pen: loops, leaders, numbered notes, errors. On yellow, readable pen text uses `--pen-dark` #9e1f17 (5.1:1). It never fills a button.
 - **The form is sacred.** The preview's two pages stay exactly 1123px (A4 at 96dpi) in Mincho, black on white. Landing samples use the real `Preview` component, scaled with `zoom`, never a mock-up.
+- **Sample people** have cartoon ID photos (DiceBear "Lorelei", CC0, generated once by `scripts/avatars.mjs` into `public/avatars`). They are labelled "Not a real CV."
+
+Landing tokens live on `.landing` in `src/pages.css`; shared tokens in `src/styles.css`.
 
 ## Tokens (src/styles.css)
 
@@ -36,7 +42,13 @@ Rirekisho Maker looks like a desk with a Japanese form on it, and a teacher's re
 
 The landing hero is the product's thesis: a sample person's finished rirekisho with numbered margin notes, each joined by a flat leader line to a hand-drawn loop around the text the app wrote. The loop is one SVG path (`PEN_LOOP`) that overshoots its start like a real pen, drawn with `stroke-dashoffset`. In the walkthrough a single loop moves between rows as the steps scroll past.
 
-Motion is limited to that: the loops and leaders draw once, notes fade in, the walkthrough loop slides. All of it sits under `prefers-reduced-motion: no-preference`.
+Around it, the same pen and seal do all the motion:
+- the red underline under "one page" draws first, then loops, leaders and notes, then a round 済 stamp ("checked, ready to send") presses onto the paper;
+- the hero plays through the four samples every 7 s, with a fill bar on the active chip; it stops when the visitor picks one, hovers, or scrolls away;
+- the walkthrough loop slides between rows and the active step's title gets a yellow highlighter stroke;
+- the journey line draws from "Today" to a 内定 (job offer) stamp when it scrolls into view.
+
+All motion sits under `prefers-reduced-motion: no-preference`; with reduced motion the hero does not auto-play.
 
 ## Components
 
@@ -53,6 +65,7 @@ Motion is limited to that: the loops and leaders draw once, notes fade in, the w
 
 ## Don't
 
-- No gradients, glass, or tinted shadows beyond the soft paper shadow.
+- No gradients (the only one fades the hero paper into the sun), no glass. Shadows are tinted to the ground they sit on.
+- No promises we can't keep: the page never claims it gets you hired.
 - No stock photos or fake testimonials. Sample people are labelled "Not a real CV."
 - No em dashes in copy.
