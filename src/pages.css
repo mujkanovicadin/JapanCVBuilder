@@ -82,7 +82,35 @@ a { color: var(--accent); text-underline-offset: 3px; }
   padding: 0 max(24px, calc((100vw - 1400px) / 2 + 40px));
   background: var(--paper); border-bottom: 1px solid var(--rule);
 }
-.site-nav nav { display: flex; align-items: center; gap: 20px; }
+.site-nav nav { display: flex; align-items: center; gap: 20px; white-space: nowrap; }
+
+/* Language switcher: a native select, dressed as a quiet nav link with a globe. */
+.lang-switch {
+  position: relative; display: inline-flex; align-items: center;
+  color: var(--slate); border-radius: 6px;
+}
+.lang-switch svg {
+  position: absolute; left: 9px; width: 17px; height: 17px; pointer-events: none;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+}
+.lang-switch select {
+  appearance: none; height: 38px; padding: 0 30px 0 32px;
+  font: inherit; font-size: 15px; color: var(--ink);
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%234a5568' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center / 10px 6px;
+  border: 1px solid var(--rule); border-radius: 6px; cursor: pointer;
+}
+.lang-switch select:hover { border-color: var(--cobalt); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Chinese has no self-hosted face: the system's Simplified Chinese sans reads best.
+   Japanese runs inside it keep lang="ja", so they still get Japanese glyphs. */
+.landing:lang(zh) { font-family: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif; }
+/* Thai and Devanagari need taller lines for stacked vowels and the headline bar. */
+.landing:lang(th) h1, .landing:lang(th) h2, .landing:lang(ne) h1, .landing:lang(ne) h2 { line-height: 1.3; letter-spacing: 0; }
+.landing:lang(th) .hero-copy h1, .landing:lang(ne) .hero-copy h1 { font-size: clamp(36px, 3.6vw, 50px); }
 
 /* ---------- landing: first screen ---------- */
 .hero {
@@ -441,7 +469,14 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   .site-foot { padding: 24px 20px; }
 }
 @media (max-width: 600px) {
-  .site-nav nav { gap: 14px; }
+  .site-nav nav { gap: 10px; }
+  .site-nav nav > a { white-space: nowrap; }
+  /* The hero repeats "Log in" under its main button, so the bar can drop it. */
+  .site-nav nav > .text-link { display: none; }
+  /* Globe only: the native picker still lists every language by name. */
+  .lang-switch select { width: 40px; padding: 0; color: transparent; background-image: none; }
+  .lang-switch select option { color: var(--ink); }
+  .lang-switch svg { left: 11px; }
   .brand-name small { display: none; }
   .hero-copy h1 { font-size: 40px; }
   .hero-sub { font-size: 18px; }

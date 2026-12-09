@@ -5,12 +5,13 @@
  * visitor scrolls. Every line on the paper comes from the same rule engine as
  * the editor, so the page demonstrates the product instead of describing it.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Preview } from "../components/Preview";
 import { COUNTRIES } from "../lib/countries";
 import { DEMO_PEOPLE, type DemoPerson, type Target } from "../lib/demoPeople";
 import { educationLines } from "../lib/history";
-import { linkTo } from "../lib/router";
+import { countryLabel, LANDING, LANGS, langPath, type Lang, type LandingText } from "../i18n/landing";
+import { linkTo, navigate } from "../lib/router";
 import type { EducationEntry, Rirekisho } from "../lib/types";
 import type { AuthState } from "../lib/useAuth";
 import { validate } from "../lib/validate";
@@ -88,8 +89,35 @@ function PenLoop({ className, style }: { className?: string; style?: React.CSSPr
 /** Pad a text rect so the loop sits around the words, not on them. */
 const pad = (r: Rect, px = 10, py = 7): Rect => ({ x: r.x - px, y: r.y - py, w: r.w + px * 2, h: r.h + py * 2 });
 
-/** "from the United States", but "from Brazil". */
-const countryName = (c: string) => (/^United |Netherlands|Philippines/.test(c) ? `the ${c}` : c);
+/** The page language and its copy, shared by every section. */
+const LangCtx = createContext<{ lang: Lang; t: LandingText }>({ lang: "en", t: LANDING.en });
+const useT = () => useContext(LangCtx);
+
+/**
+ * Render copy markup: {日本語} becomes a lang="ja" span (Japanese glyphs, even
+ * on the Chinese page) and *word* becomes a highlighted span.
+ */
+function rich(s: string, star = "mark-hl"): ReactNode[] {
+  return s
+    .split(/(\{[^}]+\}|\*[^*]+\*)/)
+    .filter(Boolean)
+    .map((part, i) =>
+      part.startsWith("{") ? (
+        <span key={i} lang="ja">
+          {part.slice(1, -1)}
+        </span>
+      ) : part.startsWith("*") ? (
+        <span key={i} className={star}>
+          {part.slice(1, -1)}
+        </span>
+      ) : (
+        part
+      ),
+    );
+}
+
+/** A sample person's country in the page language. */
+const personCountry = (lang: Lang, p: DemoPerson) => countryLabel(lang, p.id.toUpperCase(), p.country);
 
 /* ---------- first screen ---------- */
 
@@ -105,9 +133,10 @@ function PersonPicker({
   onPick: (p: DemoPerson) => void;
   cycling: boolean;
 }) {
+  const { lang, t } = useT();
   return (
-    <div className="picker" role="radiogroup" aria-label="Show a sample from">
-      <span className="picker-label">See a sample rirekisho for someone from</span>
+    <div className="picker" role="radiogroup" aria-label={t.hero.pickerAria}>
+      <span className="picker-label">{t.hero.pickerLabel}</span>
       {DEMO_PEOPLE.map((p) => (
         <button
           key={p.id}
@@ -119,7 +148,7 @@ function PersonPicker({
           onClick={() => onPick(p)}
         >
           <img src={p.doc.photo} alt="" width={24} height={24} />
-          {p.country}
+          {personCountry(lang, p)}
         </button>
       ))}
     </div>
@@ -160,6 +189,8 @@ function Hero({
   cycling: boolean;
   onPause: (paused: boolean) => void;
 }) {
+  const { lang, t } = useT();
+  const country = personCountry(lang, person);
   const stage = useRef<HTMLDivElement>(null);
   const paper = useRef<HTMLDivElement>(null);
   const targets = person.notes.map((n) => n.target);
@@ -185,49 +216,43 @@ function Hero({
     // The number badge is 21px tall: centre it on the row so the leader runs flat.
     const top = Math.max(r.y + r.h / 2 - 10, floor);
     floor = top + 118;
-    return { ...n, rect: r, top, n: i + 1 };
+    const text = t.notes[person.id as keyof LandingText["notes"]]?.[i] ?? n.text;
+    return { ...n, text, rect: r, top, n: i + 1 };
   });
 
   return (
     <section className="hero" onMouseEnter={() => onPause(true)} onMouseLeave={() => onPause(false)}>
       <div className="hero-copy">
-        <h1>
-          Your job in Japan starts with{" "}
-          <span className="mark-hl">one page</span>
-          .
-        </h1>
-        <p className="hero-sub">
-          Answer in English. Japan CV Builder writes your rirekisho <span lang="ja">(履歴書)</span> in the Japanese
-          recruiters expect, checks every box and prints it on A4.
-        </p>
+        <h1>{rich(t.hero.h1)}</h1>
+        <p className="hero-sub">{rich(t.hero.sub)}</p>
         <div className="hero-actions">
           {ready ? (
             <a className="btn primary big" href="/app" onClick={linkTo("/app")}>
-              Open your rirekisho
+              {t.nav.open}
             </a>
           ) : (
             <>
               <a className="btn primary big" href="/signup" onClick={linkTo("/signup")}>
-                Start my rirekisho, free
+                {t.hero.cta}
               </a>
               <a className="text-link" href="/login" onClick={linkTo("/login")}>
-                Log in
+                {t.nav.login}
               </a>
             </>
           )}
         </div>
-        <p className="hero-promise">Free. No card. Works on your phone.</p>
+        <p className="hero-promise">{t.hero.promise}</p>
         <PersonPicker person={person} onPick={setPerson} cycling={cycling} />
       </div>
 
       <div className="hero-stage" ref={stage}>
-        <ol className="notes" aria-label={`What the app wrote for the sample from ${countryName(person.country)}`}>
+        <ol className="notes" aria-label={t.hero.notesAria(country)}>
           {placed.map(
             (p) =>
               p && (
                 <li key={`${person.id}-${p.n}`} className="note" style={{ top: p.top, animationDelay: `${300 + p.n * 220}ms` }}>
                   <span className="note-n">{p.n}</span>
-                  {p.text}
+                  {rich(p.text)}
                 </li>
               ),
           )}
@@ -269,7 +294,7 @@ function Hero({
           <Stamp key={person.id} mark="済" ring="CHECKED · READY TO SEND · CHECKED · " className="hero-stamp" />
           <Preview value={person.doc} />
         </div>
-        <p className="sample-tag">Sample person from {countryName(person.country)}. Not a real CV.</p>
+        <p className="sample-tag">{t.hero.sampleTag(country)}</p>
       </div>
     </section>
   );
@@ -285,6 +310,7 @@ function lastSchoolEndLine(doc: Rirekisho): string {
 }
 
 function Walkthrough({ person }: { person: DemoPerson }) {
+  const { t } = useT();
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [active, setActive] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
@@ -339,59 +365,27 @@ function Walkthrough({ person }: { person: DemoPerson }) {
         )}
       </div>
       <div className="walk-steps">
-        <h2 id="walk-title">Every box, explained in English.</h2>
+        <h2 id="walk-title">{t.walk.title}</h2>
         <ol>
-          <li ref={(el) => void (steps.current[0] = el)} data-step={0} className={active === 0 ? "on" : ""}>
-            <h3>
-              <span className="hl">Name</span> <span lang="ja">氏名・ふりがな</span>
-            </h3>
-            <p>
-              Type your name the way you spell it. The name helper suggests katakana for English, Vietnamese, Spanish,
-              Portuguese, Indonesian, Nepali and more, and fills the hiragana reading. Names written in kanji stay in
-              kanji.
-            </p>
-          </li>
-          <li ref={(el) => void (steps.current[1] = el)} data-step={1} className={active === 1 ? "on" : ""}>
-            <h3>
-              <span className="hl">Date of birth</span> <span lang="ja">生年月日</span>
-            </h3>
-            <p>Pick a date. It prints in Western years or Japanese eras such as 令和 and 平成, and adds your age as 満 ◯ 歳.</p>
-          </li>
-          <li ref={(el) => void (steps.current[2] = el)} data-step={2} className={active === 2 ? "on" : ""}>
-            <h3>
-              <span className="hl">Photo</span> <span lang="ja">写真</span>
-            </h3>
-            <p>Upload any photo, then zoom and move it into the 3 by 4 cm frame Japanese employers expect.</p>
-          </li>
-          <li ref={(el) => void (steps.current[3] = el)} data-step={3} className={active === 3 ? "on" : ""}>
-            <h3>
-              <span className="hl">Education</span> <span lang="ja">学歴</span>
-            </h3>
-            <p>
-              Choose what happened in English. It writes 入学, 卒業, 卒業見込み or 中途退学, adds the country for schools
-              abroad and fills each country's usual school-year months.
-            </p>
-            <label className="try">
-              <span>
-                Try it: {lastSchool.school} {lastSchool.department}
-              </span>
-              <select value={outcome ?? lastSchool.outcome} onChange={(e) => setOutcome(e.target.value as Outcome)}>
-                <option value="graduated">Graduated</option>
-                <option value="expected">Expected to graduate</option>
-                <option value="withdrew">Withdrew</option>
-              </select>
-              <output lang="ja">{lastSchoolEndLine(doc)}</output>
-            </label>
-          </li>
-          <li ref={(el) => void (steps.current[4] = el)} data-step={4} className={active === 4 ? "on" : ""}>
-            <h3>
-              <span className="hl">Work history</span> <span lang="ja">職歴</span>
-            </h3>
-            <p>
-              Full-time, contract or part-time. Left a job? It picks the standard phrase, such as 一身上の都合により退社.
-              A current job ends with 現在に至る, and the list closes with 以上.
-            </p>
-          </li>
+          {t.walk.steps.map(([title, body], i) => (
+            <li key={i} ref={(el) => void (steps.current[i] = el)} data-step={i} className={active === i ? "on" : ""}>
+              <h3>{rich(title, "hl")}</h3>
+              <p>{rich(body)}</p>
+              {i === 3 && (
+                <label className="try">
+                  <span>
+                    {t.walk.tryIt} {lastSchool.school} {lastSchool.department}
+                  </span>
+                  <select value={outcome ?? lastSchool.outcome} onChange={(e) => setOutcome(e.target.value as Outcome)}>
+                    <option value="graduated">{t.walk.outcomes.graduated}</option>
+                    <option value="expected">{t.walk.outcomes.expected}</option>
+                    <option value="withdrew">{t.walk.outcomes.withdrew}</option>
+                  </select>
+                  <output lang="ja">{lastSchoolEndLine(doc)}</output>
+                </label>
+              )}
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -403,28 +397,26 @@ function Walkthrough({ person }: { person: DemoPerson }) {
 
 function ChecksDemo({ person }: { person: DemoPerson }) {
   // A half-finished copy of the sample, run through the real validator.
-  const issues = validate({ ...person.doc, furigana: "Mai", phone: "", motivation: "" }).slice(0, 4);
+  const { t } = useT();
+  const issues = validate({ ...person.doc, furigana: "Mai", phone: "", motivation: "" })
+    .slice(0, 4)
+    .map((i) => ({ ...i, message: t.checks.messages[i.message] ?? i.message }));
   const errors = issues.filter((i) => i.level === "error");
   const notes = issues.filter((i) => i.level === "warning");
   return (
     <section className="band checks-band" aria-labelledby="checks-title">
       <div className="band-copy">
-        <h2 id="checks-title">Mistakes are caught before a recruiter sees them.</h2>
-        <p>
-          The checks panel reads your rirekisho as you type: missing boxes, furigana in the wrong script, dates that
-          don't add up, rows too long for the form. These are real results for a half-finished copy of the sample.
-        </p>
+        <h2 id="checks-title">{t.checks.title}</h2>
+        <p>{t.checks.body}</p>
       </div>
-      <div className="checks has-errors demo-checks" aria-label="Example checks">
+      <div className="checks has-errors demo-checks" aria-label={t.checks.aria}>
         <div className="checks-head">
-          <h3 className="checks-title">Checks</h3>
-          <span className="checks-count">
-            {errors.length} to fix, {notes.length} {notes.length === 1 ? "note" : "notes"}
-          </span>
+          <h3 className="checks-title">{t.checks.head}</h3>
+          <span className="checks-count">{t.checks.count(errors.length, notes.length)}</span>
         </div>
         {errors.length > 0 && (
           <>
-            <h4 className="error">Fix before printing</h4>
+            <h4 className="error">{t.checks.fix}</h4>
             <ul>
               {errors.map((i) => (
                 <li key={i.message}>{i.message}</li>
@@ -434,7 +426,7 @@ function ChecksDemo({ person }: { person: DemoPerson }) {
         )}
         {notes.length > 0 && (
           <>
-            <h4 className="warning">Worth a look</h4>
+            <h4 className="warning">{t.checks.worth}</h4>
             <ul>
               {notes.map((i) => (
                 <li key={i.message}>{i.message}</li>
@@ -449,6 +441,7 @@ function ChecksDemo({ person }: { person: DemoPerson }) {
 
 /** The road from this page to a job offer, drawn as one pen line that ends in a 内定 stamp. */
 function Journey() {
+  const { t } = useT();
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -469,48 +462,30 @@ function Journey() {
 
   return (
     <section ref={ref} className={`band journey${seen ? " seen" : ""}`} aria-labelledby="journey-title">
-      <h2 id="journey-title">From this page to your first day at work.</h2>
-      <p>
-        Every job in Japan starts with a rirekisho. We can't promise the job, but we can make sure this part follows
-        every rule, so you can spend your energy on the interview.
-      </p>
+      <h2 id="journey-title">{t.journey.title}</h2>
+      <p>{t.journey.body}</p>
       <div className="road">
         <svg className="road-line" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
           <path d="M20,22 C180,8 300,34 480,20 C640,8 780,32 960,18" pathLength={1} />
         </svg>
         <ol>
-          <li>
-            <span className="road-dot faces" aria-hidden="true">
-              {DEMO_PEOPLE.map((p) => (
-                <img key={p.id} src={p.doc.photo} alt="" width={40} height={40} />
-              ))}
-            </span>
-            <strong>Today</strong>
-            <span>
-              Write it in English. <span lang="ja">履歴書</span>
-            </span>
-          </li>
-          <li>
-            <span className="road-dot" aria-hidden="true" />
-            <strong>This week</strong>
-            <span>
-              Send it with your application. <span lang="ja">応募</span>
-            </span>
-          </li>
-          <li>
-            <span className="road-dot" aria-hidden="true" />
-            <strong>Next</strong>
-            <span>
-              Walk into the interview prepared. <span lang="ja">面接</span>
-            </span>
-          </li>
-          <li className="goal">
-            <Stamp mark="内" ring="NAITEI · JOB OFFER · NAITEI · " className="goal-stamp" />
-            <strong>Then</strong>
-            <span>
-              The job offer. <span lang="ja">内定</span>
-            </span>
-          </li>
+          {t.journey.stops.map(([when, what], i) => (
+            <li key={when} className={i === 3 ? "goal" : undefined}>
+              {i === 0 ? (
+                <span className="road-dot faces" aria-hidden="true">
+                  {DEMO_PEOPLE.map((p) => (
+                    <img key={p.id} src={p.doc.photo} alt="" width={40} height={40} />
+                  ))}
+                </span>
+              ) : i === 3 ? (
+                <Stamp mark="内" ring="NAITEI · JOB OFFER · NAITEI · " className="goal-stamp" />
+              ) : (
+                <span className="road-dot" aria-hidden="true" />
+              )}
+              <strong>{when}</strong>
+              <span>{rich(what)}</span>
+            </li>
+          ))}
         </ol>
       </div>
     </section>
@@ -518,18 +493,16 @@ function Journey() {
 }
 
 function Countries() {
+  const { lang, t } = useT();
   const abroad = COUNTRIES.filter((c) => c.code !== "JP");
   return (
     <section className="band countries" aria-labelledby="countries-title">
-      <h2 id="countries-title">Made for people from everywhere.</h2>
-      <p>
-        Hanoi, São Paulo, Pokhara, Seattle or Sarajevo: schools from {abroad.length} countries get their Japanese name
-        in brackets and their usual school-year months. Not listed? Type the country after the school name.
-      </p>
+      <h2 id="countries-title">{t.countries.title}</h2>
+      <p>{t.countries.body(abroad.length)}</p>
       <ul className="country-list">
         {abroad.map((c) => (
           <li key={c.code}>
-            <span lang="ja">{c.nameJa}</span> {c.nameEn}
+            <span lang="ja">{c.nameJa}</span> {countryLabel(lang, c.code, c.nameEn)}
           </li>
         ))}
       </ul>
@@ -538,67 +511,45 @@ function Countries() {
 }
 
 function Privacy() {
+  const { t } = useT();
   return (
     <section className="band privacy" id="privacy" aria-labelledby="privacy-title">
-      <h2 id="privacy-title">Your CV stays on your device.</h2>
+      <h2 id="privacy-title">{t.privacy.title}</h2>
       <dl>
-        <div>
-          <dt>Where your rirekisho lives</dt>
-          <dd>
-            In your browser, never on a server. Export a file to move it to another computer or keep a backup.
-          </dd>
-        </div>
-        <div>
-          <dt>What the account stores</dt>
-          <dd>Your email address and sign-in details. Nothing from your CV.</dd>
-        </div>
-        <div>
-          <dt>How sign-in is protected</dt>
-          <dd>Your password or Google account, plus a code from an authenticator app every time you log in.</dd>
-        </div>
+        {t.privacy.items.map(([dt, dd]) => (
+          <div key={dt}>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
       </dl>
     </section>
   );
 }
 
 function PrintSteps() {
+  const { t } = useT();
   return (
     <section className="band print" aria-labelledby="print-title">
-      <h2 id="print-title">Print at home or at a convenience store.</h2>
+      <h2 id="print-title">{t.print.title}</h2>
       <ol>
-        <li>Save the two A4 pages as a PDF, on a laptop or a phone.</li>
-        <li>Upload the PDF to netprint (7-Eleven) or network print (Lawson, FamilyMart, Ministop).</li>
-        <li>Print it at the store's machine with your reservation number.</li>
+        {t.print.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
       </ol>
     </section>
   );
 }
 
-const FAQ: [string, string][] = [
-  ["Is it really free?", "Yes. Making, saving and printing your rirekisho costs nothing."],
-  [
-    "Why do I need an account?",
-    "It keeps each person's rirekisho separate on a shared computer, and two-factor sign-in keeps other people out.",
-  ],
-  [
-    "Do companies accept a typed rirekisho?",
-    "Many accept a typed rirekisho or a PDF. Check the job posting. If it asks for handwriting, use this as your draft.",
-  ],
-  [
-    "Which template does it follow?",
-    "The 2021 template from Japan's Ministry of Health, Labour and Welfare (厚生労働省), on two A4 pages. Gender is optional on it.",
-  ],
-  ["My name is written in kanji. Can I use it?", "Yes. Type the kanji directly; the name helper is for names written in the alphabet."],
-];
-
 function Faq() {
+  const { t } = useT();
   return (
     <section className="band faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Questions</h2>
-      {FAQ.map(([q, a]) => (
+      <h2 id="faq-title">{t.faq.title}</h2>
+      {t.faq.items.map(([q, a]) => (
         <details key={q}>
           <summary>{q}</summary>
-          <p>{a}</p>
+          <p>{rich(a)}</p>
         </details>
       ))}
     </section>
@@ -607,7 +558,47 @@ function Faq() {
 
 /* ---------- page ---------- */
 
-export function Landing({ auth }: { auth: AuthState }) {
+/** Set <html lang>, the title and the description for the page language; restore them on leave. */
+function useHead(t: LandingText) {
+  useEffect(() => {
+    const html = document.documentElement;
+    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const before = { lang: html.lang, title: document.title, desc: desc?.content ?? "" };
+    html.lang = t.htmlLang;
+    document.title = t.title;
+    if (desc) desc.content = t.description;
+    return () => {
+      html.lang = before.lang;
+      document.title = before.title;
+      if (desc) desc.content = before.desc;
+    };
+  }, [t]);
+}
+
+function LangSwitch() {
+  const { lang, t } = useT();
+  return (
+    <label className="lang-switch">
+      <span className="sr-only">{t.nav.language}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
+      </svg>
+      <select value={lang} onChange={(e) => navigate(langPath(e.target.value as Lang))}>
+        {LANGS.map((l) => (
+          <option key={l} value={l} lang={LANDING[l].htmlLang}>
+            {LANDING[l].name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function Landing({ auth, lang = "en" }: { auth: AuthState; lang?: Lang }) {
+  const t = LANDING[lang];
+  useHead(t);
+  const ctx = useMemo(() => ({ lang, t }), [lang, t]);
   const [person, setPerson] = useState<DemoPerson>(DEMO_PEOPLE[0]);
   const ready = auth.step === "ready";
 
@@ -619,42 +610,45 @@ export function Landing({ auth }: { auth: AuthState }) {
   const cycling = !picked && !paused && !still;
   useEffect(() => {
     if (!cycling) return;
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       if (window.scrollY > window.innerHeight * 0.5 || document.hidden) return setPaused(true);
       const i = DEMO_PEOPLE.findIndex((p) => p.id === person.id);
       setPerson(DEMO_PEOPLE[(i + 1) % DEMO_PEOPLE.length]);
     }, CYCLE_MS);
-    return () => window.clearTimeout(t);
+    return () => window.clearTimeout(timer);
   }, [cycling, person.id]);
   const pick = (p: DemoPerson) => {
     setPicked(true);
     setPerson(p);
   };
+  const home = langPath(lang);
 
   return (
-    <div className="landing">
+    <LangCtx.Provider value={ctx}>
+    <div className="landing" lang={t.htmlLang}>
       <header className="site-nav">
-        <a className="auth-brand" href="/" onClick={linkTo("/")} aria-label="Japan CV Builder, home">
+        <a className="auth-brand" href={home} onClick={linkTo(home)} aria-label={t.nav.home}>
           <span className="seal" aria-hidden="true">
             履
           </span>
-          <span className="brand-name">
+          <span className="brand-name" lang="en">
             Japan CV Builder
             <small>Rirekisho maker</small>
           </span>
         </a>
-        <nav aria-label="Account">
+        <nav aria-label={t.nav.account}>
+          <LangSwitch />
           {ready ? (
             <a className="btn primary" href="/app" onClick={linkTo("/app")}>
-              Open your rirekisho
+              {t.nav.open}
             </a>
           ) : (
             <>
               <a className="text-link" href="/login" onClick={linkTo("/login")}>
-                Log in
+                {t.nav.login}
               </a>
               <a className="btn primary" href="/signup" onClick={linkTo("/signup")}>
-                Start free
+                {t.nav.startFree}
               </a>
             </>
           )}
@@ -685,23 +679,22 @@ export function Landing({ auth }: { auth: AuthState }) {
             {DEMO_PEOPLE.map((p) => (
               <img key={p.id} src={p.doc.photo} alt="" width={72} height={72} />
             ))}
-            <span className="you">You?</span>
+            <span className="you">{t.closing.you}</span>
           </div>
-          <h2 id="closing-title">
-            Your rirekisho could be <span className="mark-hl">next</span>.
-          </h2>
-          <p>Free, in English, and ready to print the day you apply.</p>
+          <h2 id="closing-title">{rich(t.closing.title)}</h2>
+          <p>{t.closing.body}</p>
           <a className="btn primary big" href={ready ? "/app" : "/signup"} onClick={linkTo(ready ? "/app" : "/signup")}>
-            {ready ? "Open your rirekisho" : "Start my rirekisho, free"}
+            {ready ? t.nav.open : t.hero.cta}
           </a>
         </section>
       </main>
 
       <footer className="site-foot">
-        <span>Japan CV Builder, the free rirekisho (履歴書) maker for job hunting in Japan.</span>
-        <a href="#privacy">Privacy</a>
-        <a href="https://github.com/mujkanovicadin/JapanCVBuilder">Source code</a>
+        <span>{rich(t.foot.line)}</span>
+        <a href="#privacy">{t.foot.privacy}</a>
+        <a href="https://github.com/mujkanovicadin/JapanCVBuilder">{t.foot.source}</a>
       </footer>
     </div>
+    </LangCtx.Provider>
   );
 }

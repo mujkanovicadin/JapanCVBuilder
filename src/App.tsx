@@ -1,7 +1,8 @@
 /**
  * Root: picks the page for the current URL and guards the editor.
  *
- *   /         landing page (public)
+ *   /         landing page (public), English
+ *   /vi …     the landing page in another language (see src/i18n/landing.ts)
  *   /signup   create an account (email or Google)
  *   /login    log in
  *   /forgot   request a password-reset email
@@ -12,6 +13,7 @@
  * must also require aal2 in its row-level security policies (see SETUP_AUTH.md).
  */
 import { useEffect } from "react";
+import { isLang } from "./i18n/landing";
 import { navigate, useLocation } from "./lib/router";
 import { authConfigured } from "./lib/supabase";
 import { useAuth } from "./lib/useAuth";
@@ -37,5 +39,6 @@ export default function App() {
     // Not configured, still loading, or a two-factor / password step is due: the auth page shows the right screen.
     return <AuthPage mode="login" auth={auth} next="/app" />;
   }
-  return <Landing auth={auth} />;
+  const lang = path.split("/")[1] ?? "";
+  return <Landing auth={auth} lang={isLang(lang) ? lang : "en"} />;
 }
