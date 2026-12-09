@@ -6,11 +6,12 @@ Japan CV Builder looks like a desk with a Japanese form on it, and a teacher's r
 
 Japanese stationery on a sunny desk. The landing page is warm and hopeful; the editor stays calm (desk grey and paper) because people work there for a long time.
 
-- **Light fields, bright marks.** Big areas stay light so the sample paper is the brightest thing on screen: `--sky-pale` #edf3fc under the hero, checks and printing; paper white under the walkthrough and FAQ; `--sun-pale` #fff4d1 for the warm journey and closing bands. Secondary text on light fields is `--slate` #4a5568.
-- **Sun is the highlighter.** `--sun` #ffc83d only marks words: "one page" in the headline, "next" in the closing, the active walkthrough step, text selection, and the Japanese country names on indigo. It never fills a whole section (a full-yellow hero was tried and was too loud).
+- **Cobalt fields.** `--cobalt` #2b3fd6 owns the hero and the closing, under a faint 32px manuscript-paper grid (原稿用紙) at 7% white. Text on cobalt is white, secondary `--on-cobalt` #d4daff (5.5:1). `--cobalt-deep` #1c2a9e is the countries band and button hover. Earlier tries: full yellow was too loud, pale blue too corporate.
+- **Sun is the highlighter and the go button.** `--sun` #ffc83d marks words ("one page", "next", the active walkthrough step), fills the primary button and the selected chip on cobalt, the note badges and leader lines, and the Japanese country names. Text on yellow is always ink.
+- **Quiet bands between.** Paper white (walkthrough, privacy, FAQ), `--mist` #f3f4fa (checks, printing), `--sun-pale` #fff4d1 (journey).
 - **Sky.** `--sky` #dce7f7 is the ID-photo backdrop behind the avatars.
 - **Indigo for actions.** `--accent` #27407a fills buttons and links; `--indigo-deep` #1f2d6b owns the one dark band (countries) and selected chips.
-- **Vermilion for marks.** `--vermilion` #b3261e is the hanko seal, stamps and the red pen: loops, leaders, numbered notes, errors. On yellow, readable pen text uses `--pen-dark` #9e1f17 (5.1:1). It never fills a button.
+- **Vermilion for marks.** `--vermilion` #b3261e is the hanko seal, stamps and the red pen: loops, leaders, numbered notes, errors. On the paper it stays vermilion; on cobalt the notes switch to white with yellow badges. It never fills a button.
 - **The form is sacred.** The preview's two pages stay exactly 1123px (A4 at 96dpi) in Mincho, black on white. Landing samples use the real `Preview` component, scaled with `zoom`, never a mock-up.
 - **Sample people** have cartoon ID photos (DiceBear "Lorelei", CC0, generated once by `scripts/avatars.mjs` into `public/avatars`). They are labelled "Not a real CV."
 

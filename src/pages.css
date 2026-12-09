@@ -10,18 +10,22 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /*
  * Landing palette: Japanese stationery on a sunny desk.
- *   sun     the highlighter: small, bright marks on the words that matter
- *   sun-pale the warm field for the journey and closing bands
- *   sky     the ID-photo backdrop; sky-pale is the desk under the hero
- *   indigo  ink: actions, the one dark band
- *   pen     vermilion marks; --pen-dark is the readable pen on yellow
+ *   cobalt  the bold field: hero and closing, under a faint 原稿用紙 grid
+ *   sun     the highlighter and, on cobalt, the primary button
+ *   sun-pale the warm field for the journey band
+ *   mist    the quiet grey-lilac between white bands
+ *   indigo  ink: actions on light fields, the countries band
+ *   pen     vermilion marks on paper; --pen-dark is the readable pen on light fields
  */
 .landing {
   --sun: #ffc83d;
   --sun-pale: #fff4d1;
   --sun-ink: #5c4a12;
   --sky: #dce7f7;
-  --sky-pale: #edf3fc;
+  --cobalt: #2b3fd6;
+  --cobalt-deep: #1c2a9e;
+  --on-cobalt: #d4daff;
+  --mist: #f3f4fa;
   --slate: #4a5568;
   --indigo-deep: #1f2d6b;
   --pen-dark: #9e1f17;
@@ -51,9 +55,19 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .landing .btn.primary.big { box-shadow: 0 10px 24px rgb(31 45 107 / 0.28), 0 2px 4px rgb(31 45 107 / 0.2); transition: transform 160ms ease-out, box-shadow 160ms ease-out, background 160ms; }
 .landing .btn.primary.big:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgb(31 45 107 / 0.32), 0 3px 6px rgb(31 45 107 / 0.2); }
 .landing .btn.primary.big:active { transform: translateY(0); }
+.landing .btn.primary { background: var(--cobalt); border-color: var(--cobalt); }
+.landing .btn.primary:hover { background: var(--cobalt-deep); border-color: var(--cobalt-deep); }
+.hero .btn.primary, .closing .btn.primary {
+  background: var(--sun); border-color: var(--sun); color: var(--ink);
+  box-shadow: 0 12px 28px rgb(10 16 70 / 0.4), 0 2px 4px rgb(10 16 70 / 0.3);
+}
+.hero .btn.primary:hover, .closing .btn.primary:hover { background: #ffd56b; border-color: #ffd56b; }
+.hero .mark-hl, .closing .mark-hl { color: var(--ink); }
 .btn:active { transform: translateY(1px); }
 .text-link { font-weight: 500; font-size: 15px; }
-.landing .hero .text-link { font-size: 17px; color: var(--indigo-deep); }
+.landing .hero .text-link { font-size: 17px; color: #fff; }
+.landing a:not(.btn):not(.auth-brand) { color: var(--cobalt); }
+.landing .hero a:not(.btn), .landing .closing a:not(.btn) { color: #fff; }
 .auth-brand {
   display: inline-flex; align-items: center; gap: 12px;
   color: var(--ink); font-weight: 600; font-size: 16px; letter-spacing: -0.01em; text-decoration: none;
@@ -76,37 +90,44 @@ a { color: var(--accent); text-underline-offset: 3px; }
   min-height: calc(100dvh - var(--bar-h));
   padding: 40px 0 0 max(24px, calc((100vw - 1400px) / 2 + 40px));
   overflow: hidden;
-  background: var(--sky-pale);
+  color: #fff;
+  background-color: var(--cobalt);
+  /* 原稿用紙: the manuscript-paper grid Japanese students write on, barely there. */
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
 }
 .hero-copy { padding-top: 28px; padding-bottom: 40px; }
-.hero h1 {
+.hero-copy h1 {
   margin: 0 0 34px; font-size: clamp(42px, 4.5vw, 62px); line-height: 1.04;
-  letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; color: var(--ink);
+  letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; color: #fff;
 }
 /* "one page" gets the highlighter, the same stroke as the active walkthrough step. */
 .mark-hl {
   white-space: nowrap; padding: 0 0.06em; margin: 0 -0.06em;
   background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 90% / 100% 46%;
 }
-.hero-sub { margin: 0 0 30px; max-width: 36ch; font-size: 20px; line-height: 1.5; color: var(--ink-2); }
+.hero-sub { margin: 0 0 30px; max-width: 36ch; font-size: 20px; line-height: 1.5; color: var(--on-cobalt); }
 .hero-sub [lang="ja"] { font-family: var(--mincho); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-bottom: 14px; }
-.hero-promise { margin: 0 0 40px; font-size: 15px; font-weight: 500; color: var(--slate); }
+.hero-promise { margin: 0 0 40px; font-size: 15px; font-weight: 500; color: var(--on-cobalt); }
 
 .picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.picker-label { width: 100%; font-size: 14px; font-weight: 500; color: var(--slate); }
+.picker-label { width: 100%; font-size: 14px; font-weight: 500; color: var(--on-cobalt); }
 .chip {
   position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
   min-height: 40px; padding: 0 14px 0 6px; font-size: 15px; border-radius: 999px;
   background: #fff; border-color: var(--rule-strong);
   transition: background 160ms, transform 160ms ease-out;
 }
-.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.chip:hover { border-color: var(--sun); transform: translateY(-1px); }
 .chip img { width: 28px; height: 28px; border-radius: 50%; background: var(--sky); }
-.chip.on { background: var(--indigo-deep); border-color: var(--indigo-deep); color: #fff; }
+.chip.on { background: var(--sun); border-color: var(--sun); color: var(--ink); }
 /* While the hero plays by itself, the active chip fills up until the next sample. */
 .chip.on.cycling {
-  background-image: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16));
+  background-image: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.5));
   background-repeat: no-repeat; background-size: 0% 100%;
   animation: chip-fill var(--cycle) linear forwards;
 }
@@ -116,17 +137,18 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hero-stage { position: relative; height: calc(100dvh - var(--bar-h) - 40px); min-height: 560px; overflow: hidden; }
 .hero-stage::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; z-index: 2;
-  background: linear-gradient(to bottom, rgb(237 243 252 / 0), var(--sky-pale));
+  background: linear-gradient(to bottom, rgb(43 63 214 / 0), var(--cobalt));
 }
+.specimen { color: #111; }
 .specimen .pages { zoom: 1; gap: 0; align-items: flex-start; }
 .specimen .page + .page { display: none; }
 .specimen .page { box-shadow: 0 24px 60px rgb(27 34 48 / 0.16), 0 2px 6px rgb(27 34 48 / 0.08); }
 .hero-paper { position: absolute; left: 236px; top: 0; }
-.hero-paper .page { box-shadow: 0 30px 60px rgb(31 45 107 / 0.16), 0 3px 8px rgb(31 45 107 / 0.1); }
+.hero-paper .page { box-shadow: 0 34px 70px rgb(10 16 70 / 0.45), 0 4px 10px rgb(10 16 70 / 0.3); }
 .hero-paper .pages { zoom: 0.86; }
 .sample-tag {
   position: absolute; left: 0; bottom: 24px; z-index: 3; width: 210px; margin: 0;
-  font-size: 13px; color: var(--slate);
+  font-size: 13px; color: var(--on-cobalt);
 }
 
 /* Hanko stamps: pressed onto the hero paper, and at the end of the journey. */
@@ -137,7 +159,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .stamp .ring { font-family: var(--sans); font-size: 9px; font-weight: 600; letter-spacing: 0.9px; }
 .stamp .mark { font-family: var(--mincho); font-size: 38px; font-weight: 600; }
 .hero-stamp {
-  position: absolute; z-index: 1; left: 300px; top: 14px; width: 108px; height: 108px;
+  position: absolute; z-index: 1; left: 236px; top: 4px; width: 78px; height: 78px;
   transform: rotate(-14deg); mix-blend-mode: multiply; opacity: 0.9;
 }
 
@@ -145,17 +167,17 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .notes { position: absolute; left: 0; top: 0; width: 214px; margin: 0; padding: 0; list-style: none; }
 .note {
   position: absolute; left: 0; width: 206px; padding-left: 32px;
-  font-size: 16px; line-height: 1.38; font-weight: 600; color: var(--pen-dark);
+  font-size: 16px; line-height: 1.38; font-weight: 500; color: #fff;
 }
 .note-n {
   position: absolute; left: 0; top: -1px; width: 23px; height: 23px;
   display: grid; place-items: center; border-radius: 50%;
-  background: var(--vermilion); color: #fff;
+  background: var(--sun); color: var(--ink);
   font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
-.leaders path { fill: none; stroke: var(--pen-dark); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.leaders circle { fill: var(--pen-dark); }
+.leaders path { fill: none; stroke: var(--sun); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.leaders circle { fill: var(--sun); }
 .pen-loop { position: absolute; overflow: visible; pointer-events: none; z-index: 1; }
 .pen-loop path { fill: none; stroke: var(--vermilion); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
@@ -203,7 +225,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 .checks-band {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 64px; align-items: center;
-  background: var(--sky-pale);
+  background: var(--mist);
 }
 .demo-checks { font-size: 16px; box-shadow: 0 18px 40px rgb(179 38 30 / 0.1); }
 
@@ -232,9 +254,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .country-list {
   columns: 4 200px; column-gap: 32px; margin: 32px 0 0; padding: 0; list-style: none;
 }
-.countries { background: var(--indigo-deep); color: #fff; }
-.countries p { color: #c9d3f2; }
-.country-list li { break-inside: avoid; padding: 8px 0; font-size: 16px; color: #c9d3f2; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+.countries { background: var(--cobalt-deep); color: #fff; }
+.countries p { color: var(--on-cobalt); }
+.country-list li { break-inside: avoid; padding: 8px 0; font-size: 16px; color: var(--on-cobalt); border-bottom: 1px solid rgb(255 255 255 / 0.16); }
 .country-list [lang="ja"] { margin-right: 8px; font-size: 17px; color: var(--sun); }
 
 .privacy {
@@ -247,7 +269,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .privacy dt { font-weight: 600; font-size: 19px; margin-bottom: 4px; }
 .privacy dd { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); max-width: 55ch; }
 
-.print { background: var(--sky-pale); }
+.print { background: var(--mist); }
 .print ol { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; max-width: 62ch; }
 .print li {
   counter-increment: step; position: relative; padding: 0 0 20px 48px; font-size: 19px; line-height: 1.55; color: var(--ink-2);
@@ -277,13 +299,18 @@ a { color: var(--accent); text-underline-offset: 3px; }
 /* Closing band: back to the sun, with the sample people and an empty place for you. */
 .closing {
   padding: 112px max(24px, calc((100vw - 1240px) / 2 + 40px));
-  background: var(--sun-pale); color: var(--ink); text-align: center;
+  color: #fff; text-align: center;
+  background-color: var(--cobalt);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 .closing h2 { font-size: clamp(38px, 4.6vw, 64px); }
-.closing p { margin: 0 auto 34px; font-size: 20px; color: var(--sun-ink); }
+.closing p { margin: 0 auto 34px; font-size: 20px; color: var(--on-cobalt); }
 .closing-faces { display: flex; justify-content: center; margin-bottom: 28px; }
 .closing-faces img, .closing-faces .you {
-  width: 72px; height: 72px; border-radius: 50%; border: 4px solid var(--sun-pale); background: var(--sky);
+  width: 72px; height: 72px; border-radius: 50%; border: 4px solid var(--cobalt); background: var(--sky);
 }
 .closing-faces > * + * { margin-left: -16px; }
 .closing-faces .you {
@@ -416,11 +443,11 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
 @media (max-width: 600px) {
   .site-nav nav { gap: 14px; }
   .brand-name small { display: none; }
-  .hero h1 { font-size: 40px; }
+  .hero-copy h1 { font-size: 40px; }
   .hero-sub { font-size: 18px; }
   .hero-paper .pages { zoom: 0.46; }
   .hero-paper { max-height: 360px; }
-  .hero-stamp { left: 170px; top: 4px; width: 72px; height: 72px; }
+  .hero-stamp { left: 124px; top: 2px; width: 44px; height: 44px; }
   .walk-paper .pages { zoom: 0.44; }
   .auth-sheet { padding: 24px 20px; }
 }
