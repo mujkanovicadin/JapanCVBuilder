@@ -6,7 +6,7 @@ Japan CV Builder looks like a desk with a Japanese form on it, and a teacher's r
 
 Japanese stationery on a sunny desk. The landing page is warm and hopeful; the editor stays calm (desk grey and paper) because people work there for a long time.
 
-- **Cobalt fields.** `--cobalt` #2b3fd6 owns the hero and the closing, under a faint 32px manuscript-paper grid (原稿用紙) at 7% white. Text on cobalt is white, secondary `--on-cobalt` #d4daff (5.5:1). `--cobalt-deep` #1c2a9e is the countries band and button hover. Earlier tries: full yellow was too loud, pale blue too corporate.
+- **Indigo fields.** `--cobalt` #233a7a (藍, ai-iro: indigo-dyed cloth) owns the hero and the closing as a flat field, no pattern. Text on it is white (10.7:1), secondary `--on-cobalt` #d2dbf5 (7.8:1). `--cobalt-deep` #182a5c is the countries band and button hover. Earlier tries: full yellow was too loud, pale blue too corporate, bright cobalt with a grid too busy.
 - **Sun is the highlighter and the go button.** `--sun` #ffc83d marks words ("one page", "next", the active walkthrough step), fills the primary button and the selected chip on cobalt, the note badges and leader lines, and the Japanese country names. Text on yellow is always ink.
 - **Quiet bands between.** Paper white (walkthrough, privacy, FAQ), `--mist` #f3f4fa (checks, printing), `--sun-pale` #fff4d1 (journey).
 - **Sky.** `--sky` #dce7f7 is the ID-photo backdrop behind the avatars.

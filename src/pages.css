@@ -10,7 +10,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 /*
  * Landing palette: Japanese stationery on a sunny desk.
- *   cobalt  the bold field: hero and closing, under a faint 原稿用紙 grid
+ *   cobalt  the bold field: hero and closing, a flat deep indigo (藍)
  *   sun     the highlighter and, on cobalt, the primary button
  *   sun-pale the warm field for the journey band
  *   mist    the quiet grey-lilac between white bands
@@ -22,9 +22,9 @@ a { color: var(--accent); text-underline-offset: 3px; }
   --sun-pale: #fff4d1;
   --sun-ink: #5c4a12;
   --sky: #dce7f7;
-  --cobalt: #2b3fd6;
-  --cobalt-deep: #1c2a9e;
-  --on-cobalt: #d4daff;
+  --cobalt: #233a7a; /* 藍 ai-iro, indigo-dyed cloth */
+  --cobalt-deep: #182a5c;
+  --on-cobalt: #d2dbf5;
   --mist: #f3f4fa;
   --slate: #4a5568;
   --indigo-deep: #1f2d6b;
@@ -120,11 +120,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
   overflow: hidden;
   color: #fff;
   background-color: var(--cobalt);
-  /* 原稿用紙: the manuscript-paper grid Japanese students write on, barely there. */
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
   background-position: -1px -1px;
 }
 .hero-copy { padding-top: 28px; padding-bottom: 40px; }
@@ -134,8 +129,15 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 /* "one page" gets the highlighter, the same stroke as the active walkthrough step. */
 .mark-hl {
+  --hl-h: 46%;
   white-space: nowrap; padding: 0 0.06em; margin: 0 -0.06em;
-  background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 90% / 100% 46%;
+  background: linear-gradient(var(--sun), var(--sun)) no-repeat 0 90% / 100% var(--hl-h);
+}
+/* On indigo, ink text needs the whole word on yellow: a half-height stroke would
+   leave the top of each letter dark on dark. */
+.hero .mark-hl, .closing .mark-hl {
+  --hl-h: 100%; padding: 0 0.14em; margin: 0 0.02em; border-radius: 3px;
+  background-position: 0 50%;
 }
 .hero-sub { margin: 0 0 30px; max-width: 36ch; font-size: 20px; line-height: 1.5; color: var(--on-cobalt); }
 .hero-sub [lang="ja"] { font-family: var(--mincho); }
@@ -165,7 +167,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .hero-stage { position: relative; height: calc(100dvh - var(--bar-h) - 40px); min-height: 560px; overflow: hidden; }
 .hero-stage::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; pointer-events: none; z-index: 2;
-  background: linear-gradient(to bottom, rgb(43 63 214 / 0), var(--cobalt));
+  background: linear-gradient(to bottom, rgb(35 58 122 / 0), var(--cobalt));
 }
 .specimen { color: #111; }
 .specimen .pages { zoom: 1; gap: 0; align-items: flex-start; }
@@ -329,10 +331,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
   padding: 112px max(24px, calc((100vw - 1240px) / 2 + 40px));
   color: #fff; text-align: center;
   background-color: var(--cobalt);
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 .closing h2 { font-size: clamp(38px, 4.6vw, 64px); }
 .closing p { margin: 0 auto 34px; font-size: 20px; color: var(--on-cobalt); }
@@ -425,7 +423,7 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   to { opacity: 0.9; transform: scale(1) rotate(var(--r, -14deg)); }
 }
 @keyframes pen-draw { from { stroke-dashoffset: 1; } }
-@keyframes hl-sweep { from { background-size: 0% 46%; } }
+@keyframes hl-sweep { from { background-size: 0% var(--hl-h); } }
 @keyframes dot-in { from { opacity: 0; } }
 @keyframes note-in { from { opacity: 0; transform: translateY(6px); } }
 
