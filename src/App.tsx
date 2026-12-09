@@ -6,7 +6,8 @@
  *   /signup   create an account (email or Google)
  *   /login    log in
  *   /forgot   request a password-reset email
- *   /app      the editor: only with a session that passed two-factor (aal2)
+ *   /two-factor  turn on the optional authenticator-app code
+ *   /app      the editor: needs a session, plus the code if the account turned two-factor on
  *
  * The guard runs in the browser. That is enough here because the CV itself
  * never leaves the browser; if CVs are ever stored in Supabase, the database
@@ -33,9 +34,10 @@ export default function App() {
 
   if (path === "/signup") return <AuthPage mode="signup" auth={auth} next={query.get("next")} />;
   if (path === "/login") return <AuthPage mode="login" auth={auth} next={query.get("next")} />;
+  if (path === "/two-factor") return <AuthPage mode="two-factor" auth={auth} next={query.get("next") ?? "/app"} />;
   if (path === "/forgot") return <AuthPage mode="forgot" auth={auth} next={null} />;
   if (path === "/app") {
-    if (auth.step === "ready" && auth.user && !auth.recovering) return <Editor user={auth.user} />;
+    if (auth.step === "ready" && auth.user && !auth.recovering) return <Editor user={auth.user} has2fa={auth.has2fa} />;
     // Not configured, still loading, or a two-factor / password step is due: the auth page shows the right screen.
     return <AuthPage mode="login" auth={auth} next="/app" />;
   }

@@ -398,6 +398,9 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   box-shadow: 0 12px 30px rgb(27 34 48 / 0.14);
 }
 .account-menu p { margin: 0 0 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.account-menu { display: grid; gap: 6px; }
+.account-menu .btn { justify-content: flex-start; text-decoration: none; color: var(--ink); }
+.account-menu .account-note { color: var(--ink); }
 
 /* ---------- motion: one drawn moment, then a pen that moves ---------- */
 @media (prefers-reduced-motion: no-preference) {

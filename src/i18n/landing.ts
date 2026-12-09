@@ -179,7 +179,7 @@ const en: LandingText = {
       ["What the account stores", "Your email address and sign-in details. Nothing from your CV."],
       [
         "How sign-in is protected",
-        "Your password or Google account, plus a code from an authenticator app every time you log in.",
+        "Your password or Google account. Turn on two-factor sign-in if you want a code from your phone at every log-in.",
       ],
     ],
   },
@@ -197,7 +197,7 @@ const en: LandingText = {
       ["Is it really free?", "Yes. Making, saving and printing your rirekisho costs nothing."],
       [
         "Why do I need an account?",
-        "It keeps each person's rirekisho separate on a shared computer, and two-factor sign-in keeps other people out.",
+        "It keeps each person's rirekisho separate on a shared computer. You can add two-factor sign-in for extra protection.",
       ],
       [
         "Do companies accept a typed rirekisho?",
@@ -330,7 +330,7 @@ const vi: LandingText = {
       ["Tài khoản lưu gì", "Địa chỉ email và thông tin đăng nhập. Không có gì từ CV của bạn."],
       [
         "Đăng nhập được bảo vệ thế nào",
-        "Mật khẩu hoặc tài khoản Google, cùng mã từ ứng dụng xác thực mỗi lần đăng nhập.",
+        "Mật khẩu hoặc tài khoản Google. Nếu muốn, bạn có thể bật đăng nhập hai lớp để nhập mã từ điện thoại mỗi lần đăng nhập.",
       ],
     ],
   },
@@ -348,7 +348,7 @@ const vi: LandingText = {
       ["Có thật sự miễn phí không?", "Có. Tạo, lưu và in rirekisho đều không mất phí."],
       [
         "Sao tôi cần tài khoản?",
-        "Tài khoản giữ rirekisho của mỗi người riêng biệt trên máy dùng chung, và đăng nhập hai lớp ngăn người khác truy cập.",
+        "Tài khoản giữ rirekisho của mỗi người riêng biệt trên máy dùng chung. Bạn có thể bật đăng nhập hai lớp để bảo vệ thêm.",
       ],
       [
         "Công ty có nhận rirekisho đánh máy không?",
@@ -488,7 +488,7 @@ const ne: LandingText = {
       ["खाताले के राख्छ", "तपाईंको इमेल ठेगाना र साइन-इन विवरण। CV बाट केही पनि होइन।"],
       [
         "साइन-इन कसरी सुरक्षित छ",
-        "तपाईंको पासवर्ड वा Google खाता, साथै हरेक पटक लग इन गर्दा प्रमाणीकरण एपको कोड।",
+        "तपाईंको पासवर्ड वा Google खाता। चाहनुहुन्छ भने दुई-चरणको साइन-इन खोल्नुहोस्, अनि हरेक लग इनमा फोनको कोड चाहिन्छ।",
       ],
     ],
   },
@@ -506,7 +506,7 @@ const ne: LandingText = {
       ["साँच्चै निःशुल्क हो?", "हो। rirekisho बनाउन, सेभ गर्न र प्रिन्ट गर्न कुनै शुल्क लाग्दैन।"],
       [
         "मलाई खाता किन चाहिन्छ?",
-        "साझा कम्प्युटरमा हरेक व्यक्तिको rirekisho छुट्टै राख्छ, र दुई-चरणको साइन-इनले अरूलाई पस्न दिँदैन।",
+        "साझा कम्प्युटरमा हरेक व्यक्तिको rirekisho छुट्टै राख्छ। थप सुरक्षाका लागि दुई-चरणको साइन-इन खोल्न सकिन्छ।",
       ],
       [
         "के कम्पनीहरूले टाइप गरिएको rirekisho स्वीकार्छन्?",
@@ -643,7 +643,7 @@ const th: LandingText = {
       ["บัญชีเก็บอะไรบ้าง", "อีเมลและข้อมูลการเข้าสู่ระบบ ไม่มีข้อมูลใดจาก CV ของคุณ"],
       [
         "การเข้าสู่ระบบปลอดภัยอย่างไร",
-        "รหัสผ่านหรือบัญชี Google ของคุณ พร้อมรหัสจากแอปยืนยันตัวตนทุกครั้งที่เข้าสู่ระบบ",
+        "รหัสผ่านหรือบัญชี Google ของคุณ หากต้องการ เปิดการเข้าสู่ระบบสองขั้นตอนเพื่อใช้รหัสจากมือถือทุกครั้งที่เข้าสู่ระบบ",
       ],
     ],
   },
@@ -661,7 +661,7 @@ const th: LandingText = {
       ["ฟรีจริงไหม", "จริง สร้าง บันทึก และพิมพ์ rirekisho ไม่มีค่าใช้จ่าย"],
       [
         "ทำไมต้องมีบัญชี",
-        "บัญชีแยก rirekisho ของแต่ละคนบนคอมพิวเตอร์ที่ใช้ร่วมกัน และการเข้าสู่ระบบสองขั้นตอนช่วยกันไม่ให้คนอื่นเข้าถึง",
+        "บัญชีแยก rirekisho ของแต่ละคนบนคอมพิวเตอร์ที่ใช้ร่วมกัน และเปิดการเข้าสู่ระบบสองขั้นตอนเพิ่มได้เพื่อความปลอดภัย",
       ],
       [
         "บริษัทรับ rirekisho ที่พิมพ์ด้วยคอมพิวเตอร์ไหม",
@@ -802,7 +802,7 @@ const pt: LandingText = {
       ["O que a conta guarda", "Seu e-mail e os dados de login. Nada do seu CV."],
       [
         "Como o login é protegido",
-        "Sua senha ou conta Google, mais um código de um app autenticador a cada login.",
+        "Sua senha ou conta Google. Se quiser, ative o login em duas etapas para pedir um código do celular a cada login.",
       ],
     ],
   },
@@ -820,7 +820,7 @@ const pt: LandingText = {
       ["É grátis mesmo?", "Sim. Criar, salvar e imprimir seu rirekisho não custa nada."],
       [
         "Por que preciso de uma conta?",
-        "Ela mantém o rirekisho de cada pessoa separado num computador compartilhado, e o login em duas etapas impede o acesso de outras pessoas.",
+        "Ela mantém o rirekisho de cada pessoa separado num computador compartilhado. Você pode ativar o login em duas etapas para mais proteção.",
       ],
       [
         "As empresas aceitam rirekisho digitado?",
@@ -961,7 +961,7 @@ const es: LandingText = {
       ["Qué guarda la cuenta", "Tu correo y tus datos de inicio de sesión. Nada de tu CV."],
       [
         "Cómo se protege el inicio de sesión",
-        "Tu contraseña o tu cuenta de Google, más un código de una app de autenticación cada vez que entras.",
+        "Tu contraseña o tu cuenta de Google. Si quieres, activa el inicio de sesión en dos pasos para pedir un código del móvil cada vez que entras.",
       ],
     ],
   },
@@ -979,7 +979,7 @@ const es: LandingText = {
       ["¿De verdad es gratis?", "Sí. Crear, guardar e imprimir tu rirekisho no cuesta nada."],
       [
         "¿Por qué necesito una cuenta?",
-        "Mantiene separado el rirekisho de cada persona en un ordenador compartido, y el inicio de sesión en dos pasos deja fuera a los demás.",
+        "Mantiene separado el rirekisho de cada persona en un ordenador compartido. Puedes activar el inicio de sesión en dos pasos para más protección.",
       ],
       [
         "¿Las empresas aceptan un rirekisho hecho a ordenador?",
@@ -1119,7 +1119,7 @@ const id: LandingText = {
       ["Apa yang disimpan akun", "Alamat email dan data masuk. Tidak ada isi CV-mu."],
       [
         "Bagaimana login dilindungi",
-        "Kata sandi atau akun Google, ditambah kode dari aplikasi autentikator setiap kali masuk.",
+        "Kata sandi atau akun Google. Jika mau, aktifkan login dua langkah agar setiap masuk meminta kode dari HP.",
       ],
     ],
   },
@@ -1137,7 +1137,7 @@ const id: LandingText = {
       ["Benar-benar gratis?", "Ya. Membuat, menyimpan, dan mencetak rirekisho tidak dipungut biaya."],
       [
         "Kenapa perlu akun?",
-        "Akun memisahkan rirekisho tiap orang di komputer bersama, dan login dua langkah mencegah orang lain masuk.",
+        "Akun memisahkan rirekisho tiap orang di komputer bersama. Kamu bisa mengaktifkan login dua langkah untuk perlindungan tambahan.",
       ],
       [
         "Apakah perusahaan menerima rirekisho yang diketik?",
@@ -1269,7 +1269,7 @@ const zh: LandingText = {
     items: [
       ["履历书存在哪里", "存在你的浏览器里，从不上传服务器。可导出文件，转到另一台电脑或留作备份。"],
       ["账户保存什么", "你的邮箱地址和登录信息。不保存简历中的任何内容。"],
-      ["登录如何受保护", "你的密码或 Google 账户，加上每次登录时验证器应用生成的验证码。"],
+      ["登录如何受保护", "你的密码或 Google 账户。如有需要，可开启两步验证，每次登录时输入手机上的验证码。"],
     ],
   },
   print: {
@@ -1284,7 +1284,7 @@ const zh: LandingText = {
     title: "常见问题",
     items: [
       ["真的免费吗？", "是的。制作、保存和打印履历书都不收费。"],
-      ["为什么需要账户？", "在共用电脑上，账户让每个人的履历书互相分开，两步验证登录可以挡住其他人。"],
+      ["为什么需要账户？", "在共用电脑上，账户让每个人的履历书互相分开。你还可以开启两步验证，多一层保护。"],
       [
         "公司接受打字的履历书吗？",
         "很多公司接受打字或 PDF 版履历书。请查看招聘信息。如果要求手写，可以把这份当作草稿。",

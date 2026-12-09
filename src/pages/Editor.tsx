@@ -1,5 +1,5 @@
 /**
- * The editor (route /app, only after sign-in and two-factor): owns the single
+ * The editor (route /app, only after sign-in, and two-factor if it is on): owns the single
  * Rirekisho state object and wires the toolbar, checks panel, form and preview.
  *
  * Data flow: Form edits -> setDoc -> auto-save to localStorage (per account) ->
@@ -10,14 +10,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Form } from "../components/Form";
 import { Preview } from "../components/Preview";
-import { navigate } from "../lib/router";
+import { linkTo, navigate } from "../lib/router";
 import { sampleRirekisho } from "../lib/sample";
 import { clearSaved, emptyRirekisho, loadSaved, parseRirekisho, save } from "../lib/storage";
 import { supabase } from "../lib/supabase";
 import type { Rirekisho } from "../lib/types";
 import { validate } from "../lib/validate";
 
-export function Editor({ user }: { user: User }) {
+export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
   const [doc, setDoc] = useState<Rirekisho>(() => loadSaved(user.id) ?? emptyRirekisho());
   const [saveFailed, setSaveFailed] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -107,6 +107,13 @@ export function Editor({ user }: { user: User }) {
             <summary aria-label={`Account: ${user.email ?? ""}`}>{(user.email ?? "?").slice(0, 1).toUpperCase()}</summary>
             <div className="account-menu">
               <p>{user.email}</p>
+              {has2fa ? (
+                <p className="account-note">Two-factor sign-in is on.</p>
+              ) : (
+                <a className="ghost btn" href="/two-factor" onClick={linkTo("/two-factor")}>
+                  Turn on two-factor sign-in
+                </a>
+              )}
               <button type="button" className="ghost" onClick={signOut}>
                 Sign out
               </button>

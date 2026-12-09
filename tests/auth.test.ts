@@ -5,13 +5,13 @@ describe("authStep", () => {
   it("sends visitors without a session to log in", () => {
     expect(authStep(false, null, null)).toBe("signed-out");
   });
-  it("requires setting up an authenticator when the account has none", () => {
-    expect(authStep(true, "aal1", "aal1")).toBe("enroll-2fa");
+  it("lets an account without an authenticator in, since two-factor is optional", () => {
+    expect(authStep(true, "aal1", "aal1")).toBe("ready");
   });
   it("asks for the code when the account has an authenticator but this session hasn't used it", () => {
     expect(authStep(true, "aal1", "aal2")).toBe("verify-2fa");
   });
-  it("opens the editor only at aal2", () => {
+  it("opens the editor at aal2 once the code is entered", () => {
     expect(authStep(true, "aal2", "aal2")).toBe("ready");
   });
 });

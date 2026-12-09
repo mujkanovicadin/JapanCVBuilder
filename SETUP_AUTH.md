@@ -45,5 +45,5 @@ On Vercel: Project Settings > Environment Variables, add `VITE_SUPABASE_URL` and
 ## Notes
 
 - The rirekisho itself stays in the browser's localStorage, one copy per account. Supabase only holds the email, sign-in details and the two-factor factor.
-- The account check runs in the browser. If CVs are ever stored in Supabase, add row level security that requires `auth.jwt()->>'aal' = 'aal2'` on those tables, or the two-factor step can be skipped by calling the API directly.
+- The account check runs in the browser. If CVs are ever stored in Supabase, add row level security on those tables. Two-factor is optional, so require `aal2` only for users who have a verified factor (see Supabase's MFA guide), or the code step can be skipped by calling the API directly.
 - Japan's privacy law (APPI) expects a privacy notice saying what is collected and why. The landing page's "Your CV stays on your device" section is a start; publish a full privacy policy before promoting the site.

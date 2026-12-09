@@ -1,10 +1,10 @@
 /**
  * Account screens: sign up, log in, forgotten password, new password, and the
- * two required two-factor steps (set up an authenticator app, then enter its
- * code at every log-in).
+ * optional two-factor screens (turn on an authenticator app at /two-factor,
+ * then enter its code at every log-in).
  *
  * Flow: sign up or log in (email+password or Google) -> session at aal1 ->
- * no authenticator yet? set one up : enter its code -> session at aal2 -> editor.
+ * editor. With two-factor on: enter the code -> session at aal2 -> editor.
  * authStep.ts decides which of these the visitor needs.
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -13,7 +13,7 @@ import { linkTo, navigate } from "../lib/router";
 import { authConfigured, supabase } from "../lib/supabase";
 import type { AuthState } from "../lib/useAuth";
 
-export type AuthMode = "signup" | "login" | "forgot";
+export type AuthMode = "signup" | "login" | "forgot" | "two-factor";
 
 interface Props {
   mode: AuthMode;
@@ -119,7 +119,9 @@ function PasswordField(props: { value: string; onChange: (v: string) => void; au
 
 /* ---------- sign up, log in, forgot password ---------- */
 
-function Credentials({ mode, next }: { mode: AuthMode; next: string }) {
+type FormMode = Exclude<AuthMode, "two-factor">;
+
+function Credentials({ mode, next }: { mode: FormMode; next: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -166,14 +168,14 @@ function Credentials({ mode, next }: { mode: AuthMode; next: string }) {
     );
   }
 
-  const titles: Record<AuthMode, string> = {
+  const titles: Record<FormMode, string> = {
     signup: "Create your free account",
     login: "Log in",
     forgot: "Reset your password",
   };
-  const leads: Record<AuthMode, string> = {
-    signup: "Your rirekisho stays in this browser. The account only protects access, with a code from your phone.",
-    login: "Welcome back. You'll confirm with your authenticator app next.",
+  const leads: Record<FormMode, string> = {
+    signup: "Your rirekisho stays in this browser. The account keeps it yours on a shared computer.",
+    login: "Welcome back.",
     forgot: "Enter your account email and we'll send you a link to choose a new password.",
   };
 
@@ -317,6 +319,11 @@ function SignOutLink() {
 }
 
 function Enroll({ auth, next }: { auth: AuthState; next: string }) {
+  // Already on: nothing to set up.
+  useEffect(() => {
+    if (auth.has2fa) navigate(next, true);
+  }, [auth.has2fa, next]);
+
   const [factor, setFactor] = useState<{ id: string; qr: string; secret: string } | null>(null);
   const [error, setError] = useState("");
 
@@ -350,7 +357,7 @@ function Enroll({ auth, next }: { auth: AuthState; next: string }) {
   return (
     <Sheet
       title="Turn on two-factor sign-in"
-      lead="Every account needs it. Use any authenticator app: Google Authenticator, Microsoft Authenticator, 1Password or Authy."
+      lead="Optional. After this, logging in also asks for a 6-digit code from your phone, so a stolen password isn't enough. Use any authenticator app: Google Authenticator, Microsoft Authenticator, 1Password or Authy."
     >
       <ol className="auth-steps">
         <li>Open the app and choose to add an account, then scan this code.</li>
@@ -371,7 +378,11 @@ function Enroll({ auth, next }: { auth: AuthState; next: string }) {
       )}
       <ErrorText text={error} />
       {factor && <CodeForm label="Code from the app" onSubmit={verify} />}
-      <SignOutLink />
+      <p className="auth-switch">
+        <a href={next} onClick={linkTo(next)}>
+          Not now, back to my rirekisho
+        </a>
+      </p>
     </Sheet>
   );
 }
@@ -406,8 +417,8 @@ export function AuthPage({ mode, auth, next }: Props) {
   const target = safeNext(next);
 
   useEffect(() => {
-    if (auth.step === "ready" && !auth.recovering) navigate(target, true);
-  }, [auth.step, auth.recovering, target]);
+    if (mode !== "two-factor" && auth.step === "ready" && !auth.recovering) navigate(target, true);
+  }, [mode, auth.step, auth.recovering, target]);
 
   if (!authConfigured) {
     return (
@@ -420,7 +431,9 @@ export function AuthPage({ mode, auth, next }: Props) {
   }
   if (auth.loading) return <Sheet title="Checking your session…"><div className="qr-placeholder slim" /></Sheet>;
   if (auth.recovering) return <NewPassword auth={auth} />;
-  if (auth.step === "enroll-2fa") return <Enroll auth={auth} next={target} />;
   if (auth.step === "verify-2fa") return <Verify auth={auth} next={target} />;
+  if (mode === "two-factor" && auth.step === "ready") return <Enroll auth={auth} next={target} />;
+  // Signed out on /two-factor: log in first, then come back to it.
+  if (mode === "two-factor") return <Credentials mode="login" next="/two-factor?next=/app" />;
   return <Credentials mode={mode} next={target} />;
 }

@@ -7,15 +7,17 @@
  *  - aal2: also passed the authenticator-app code
  * currentLevel is what this session has; nextLevel is what it could reach.
  * nextLevel is aal2 only when the account has a verified authenticator.
+ *
+ * Two-factor is optional. An account without an authenticator is ready at
+ * aal1; once someone turns it on, every log-in asks for the code.
  */
-export type AuthStep = "signed-out" | "enroll-2fa" | "verify-2fa" | "ready";
+export type AuthStep = "signed-out" | "verify-2fa" | "ready";
 
 export type Level = "aal1" | "aal2" | null;
 
 export function authStep(signedIn: boolean, currentLevel: Level, nextLevel: Level): AuthStep {
   if (!signedIn) return "signed-out";
-  if (nextLevel !== "aal2") return "enroll-2fa"; // no authenticator yet: two-factor is required
-  if (currentLevel !== "aal2") return "verify-2fa"; // has one, but this session hasn't used it
+  if (nextLevel === "aal2" && currentLevel !== "aal2") return "verify-2fa"; // turned on, not yet used this session
   return "ready";
 }
 

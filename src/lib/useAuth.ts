@@ -13,6 +13,8 @@ export interface AuthState {
   user: User | null;
   /** True right after the user opened a password-reset link from their email. */
   recovering: boolean;
+  /** The account has a verified authenticator app (two-factor is on). */
+  has2fa: boolean;
   /** Re-read the session and assurance level, e.g. after a 2FA code was accepted. */
   refresh: () => Promise<void>;
 }
@@ -22,6 +24,7 @@ export function useAuth(): AuthState {
   const [step, setStep] = useState<AuthStep>("signed-out");
   const [user, setUser] = useState<User | null>(null);
   const [recovering, setRecovering] = useState(false);
+  const [has2fa, setHas2fa] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!supabase) return;
@@ -35,6 +38,7 @@ export function useAuth(): AuthState {
       next = (aal.data?.nextLevel ?? null) as Level;
     }
     setUser(session?.user ?? null);
+    setHas2fa(next === "aal2");
     setStep(authStep(Boolean(session), current, next));
     setLoading(false);
   }, []);
@@ -51,5 +55,5 @@ export function useAuth(): AuthState {
     return () => data.subscription.unsubscribe();
   }, [refresh]);
 
-  return { loading, step, user, recovering, refresh };
+  return { loading, step, user, recovering, has2fa, refresh };
 }

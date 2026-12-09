@@ -9,8 +9,8 @@ Privacy: the CV never leaves the browser. It is stored in localStorage (one copy
 ## Pages
 
 - `/` landing page: a sample rirekisho with red-pen notes, a scroll walkthrough, live checks, supported countries, privacy, printing, FAQ.
-- `/signup`, `/login`, `/forgot`: email and password or Google, then a required authenticator-app code (TOTP 2FA).
-- `/app`: the editor. Only opens for a signed-in account that has passed two-factor.
+- `/signup`, `/login`, `/forgot`: email and password or Google, with an optional authenticator-app code (TOTP 2FA) that users can turn on at `/two-factor`.
+- `/app`: the editor. Opens for any signed-in account; accounts with two-factor on must enter the code first.
 
 Accounts need two environment variables. Without them the landing page works and the account pages say accounts are off. See [SETUP_AUTH.md](SETUP_AUTH.md).
 
@@ -57,7 +57,7 @@ src/lib/          pure TypeScript, no React, fully unit-tested
   names.ts        name to katakana for English, Vietnamese, Spanish, Portuguese, Indonesian, Nepali and more
   katakana.ts     Bosnian/Croatian/Serbian name to katakana, katakana to hiragana
   supabase.ts     Supabase client (null when not configured)
-  authStep.ts     signed-out / add 2FA / enter code / ready, plus redirect and password rules
+  authStep.ts     signed-out / enter code / ready, plus redirect and password rules
   useAuth.ts      React hook that follows the session
   router.ts       small History API router
   demoPeople.ts   fictional sample people for the landing page
@@ -81,7 +81,7 @@ Design decisions worth mentioning in an interview:
 - **Shared constants.** Row capacities in `history.ts` drive both the layout and the overflow check, so they can't disagree.
 - **Print with CSS instead of a PDF library.** The browser's print engine renders Japanese fonts correctly, keeping the bundle small (about 77 kB gzipped).
 - **No CV backend.** Accounts live in Supabase, but the CV stays on the device, so a leak of the account database exposes no CVs.
-- **2FA is required, not offered.** The editor only opens at assurance level aal2; the step logic is a pure function with tests.
+- **2FA is optional.** Accounts open at aal1; once a user turns on an authenticator, every log-in needs aal2. The step logic is a pure function with tests.
 
 ## Design
 
@@ -102,7 +102,7 @@ See COMPETITORS.md for the reasoning. In short: competitors give PDFs away, so t
 - 2FA recovery codes (Supabase support is still experimental).
 
 ## Added in v0.4
-- Landing page, accounts with Google sign-in and required two-factor codes.
+- Landing page, accounts with Google sign-in and optional two-factor codes.
 - Name helper for many languages, not only Bosnian/Croatian/Serbian. About 45 school countries.
 - Full design notes in DESIGN.md.
 
