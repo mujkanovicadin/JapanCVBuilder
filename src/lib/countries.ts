@@ -13,27 +13,68 @@ export interface CountryInfo {
   nameEn: string;
   /** Name as printed on the rirekisho. */
   nameJa: string;
-  /** Typical first and last month of secondary school. */
-  school: { start: number; end: number };
-  /** Typical first and last month of university. */
-  university: { start: number; end: number };
+  /** Typical first and last month of secondary school. Left out where it varies or is unsure. */
+  school?: { start: number; end: number };
+  /** Typical first and last month of university. Left out where it varies or is unsure. */
+  university?: { start: number; end: number };
   /** Local names of upper-secondary school, shown as a hint ("this counts as high school"). */
-  highSchoolTerms: string;
+  highSchoolTerms?: string;
 }
 
+type M = { start: number; end: number };
+const m = (start: number, end: number): M => ({ start, end });
+
+/** Japan first, then the rest A to Z by English name. */
+const LIST: CountryInfo[] = [
+  { code: "AU", nameEn: "Australia", nameJa: "オーストラリア", school: m(1, 12), university: m(2, 11), highSchoolTerms: "high school (Years 11-12)" },
+  { code: "BD", nameEn: "Bangladesh", nameJa: "バングラデシュ", school: m(1, 12), highSchoolTerms: "HSC, college" },
+  { code: "BA", nameEn: "Bosnia and Herzegovina", nameJa: "ボスニア・ヘルツェゴビナ", school: m(9, 6), university: m(10, 7), highSchoolTerms: "gimnazija, srednja škola" },
+  { code: "BR", nameEn: "Brazil", nameJa: "ブラジル", school: m(2, 12), university: m(2, 12), highSchoolTerms: "ensino médio" },
+  { code: "KH", nameEn: "Cambodia", nameJa: "カンボジア" },
+  { code: "CA", nameEn: "Canada", nameJa: "カナダ", school: m(9, 6), university: m(9, 4), highSchoolTerms: "high school" },
+  { code: "CN", nameEn: "China", nameJa: "中国", school: m(9, 6), university: m(9, 6), highSchoolTerms: "高中 / 高级中学" },
+  { code: "HR", nameEn: "Croatia", nameJa: "クロアチア", school: m(9, 6), university: m(10, 7), highSchoolTerms: "gimnazija, srednja škola" },
+  { code: "EG", nameEn: "Egypt", nameJa: "エジプト", highSchoolTerms: "thanaweya amma" },
+  { code: "FI", nameEn: "Finland", nameJa: "フィンランド", school: m(8, 6), highSchoolTerms: "lukio" },
+  { code: "FR", nameEn: "France", nameJa: "フランス", school: m(9, 7), university: m(9, 6), highSchoolTerms: "lycée" },
+  { code: "DE", nameEn: "Germany", nameJa: "ドイツ", highSchoolTerms: "Gymnasium (Oberstufe), Abitur" },
+  { code: "IN", nameEn: "India", nameJa: "インド", school: m(4, 3), highSchoolTerms: "higher secondary (Class 11-12)" },
+  { code: "ID", nameEn: "Indonesia", nameJa: "インドネシア", school: m(7, 6), university: m(9, 8), highSchoolTerms: "SMA, SMK" },
+  { code: "IE", nameEn: "Ireland", nameJa: "アイルランド", school: m(9, 6), university: m(9, 5), highSchoolTerms: "secondary school (Leaving Certificate)" },
+  { code: "IT", nameEn: "Italy", nameJa: "イタリア", school: m(9, 6), highSchoolTerms: "liceo, istituto tecnico" },
+  { code: "MY", nameEn: "Malaysia", nameJa: "マレーシア", highSchoolTerms: "secondary school (SPM)" },
+  { code: "MX", nameEn: "Mexico", nameJa: "メキシコ", school: m(8, 7), highSchoolTerms: "preparatoria, bachillerato" },
+  { code: "MN", nameEn: "Mongolia", nameJa: "モンゴル", school: m(9, 6), university: m(9, 6) },
+  { code: "MM", nameEn: "Myanmar", nameJa: "ミャンマー" },
+  { code: "NP", nameEn: "Nepal", nameJa: "ネパール", school: m(4, 3), university: m(4, 3), highSchoolTerms: "+2 / higher secondary school" },
+  { code: "NL", nameEn: "Netherlands", nameJa: "オランダ", highSchoolTerms: "HAVO, VWO" },
+  { code: "NZ", nameEn: "New Zealand", nameJa: "ニュージーランド", school: m(2, 12), university: m(2, 11), highSchoolTerms: "secondary school (NCEA)" },
+  { code: "NG", nameEn: "Nigeria", nameJa: "ナイジェリア", highSchoolTerms: "senior secondary school (WAEC)" },
+  { code: "NO", nameEn: "Norway", nameJa: "ノルウェー", school: m(8, 6), university: m(8, 6), highSchoolTerms: "videregående skole" },
+  { code: "PK", nameEn: "Pakistan", nameJa: "パキスタン", highSchoolTerms: "intermediate (FA, FSc)" },
+  { code: "PE", nameEn: "Peru", nameJa: "ペルー", school: m(3, 12), university: m(3, 12), highSchoolTerms: "educación secundaria" },
+  { code: "PH", nameEn: "Philippines", nameJa: "フィリピン", highSchoolTerms: "senior high school (Grades 11-12)" },
+  { code: "PL", nameEn: "Poland", nameJa: "ポーランド", school: m(9, 6), highSchoolTerms: "liceum, technikum" },
+  { code: "PT", nameEn: "Portugal", nameJa: "ポルトガル", school: m(9, 6), highSchoolTerms: "ensino secundário" },
+  { code: "RU", nameEn: "Russia", nameJa: "ロシア", school: m(9, 6), university: m(9, 6), highSchoolTerms: "школа (10-11 класс)" },
+  { code: "RS", nameEn: "Serbia", nameJa: "セルビア", school: m(9, 6), university: m(10, 7), highSchoolTerms: "gimnazija, srednja škola" },
+  { code: "KR", nameEn: "South Korea", nameJa: "韓国", school: m(3, 2), university: m(3, 2), highSchoolTerms: "고등학교" },
+  { code: "ES", nameEn: "Spain", nameJa: "スペイン", school: m(9, 6), highSchoolTerms: "bachillerato" },
+  { code: "LK", nameEn: "Sri Lanka", nameJa: "スリランカ", school: m(1, 12), highSchoolTerms: "A-levels" },
+  { code: "SE", nameEn: "Sweden", nameJa: "スウェーデン", school: m(8, 6), university: m(8, 6), highSchoolTerms: "gymnasium" },
+  { code: "TW", nameEn: "Taiwan", nameJa: "台湾", school: m(9, 6), university: m(9, 6), highSchoolTerms: "高中 / 高級中學" },
+  { code: "TH", nameEn: "Thailand", nameJa: "タイ", school: m(5, 3), highSchoolTerms: "มัธยมปลาย (Mattayom 4-6)" },
+  { code: "TR", nameEn: "Turkey", nameJa: "トルコ", school: m(9, 6), university: m(9, 6), highSchoolTerms: "lise" },
+  { code: "UA", nameEn: "Ukraine", nameJa: "ウクライナ", school: m(9, 6), university: m(9, 6) },
+  { code: "GB", nameEn: "United Kingdom", nameJa: "イギリス", school: m(9, 7), university: m(9, 6), highSchoolTerms: "sixth form, college (A-levels)" },
+  { code: "US", nameEn: "United States", nameJa: "アメリカ合衆国", school: m(9, 6), university: m(9, 5), highSchoolTerms: "high school" },
+  { code: "UZ", nameEn: "Uzbekistan", nameJa: "ウズベキスタン", school: m(9, 6) },
+  { code: "VN", nameEn: "Vietnam", nameJa: "ベトナム", school: m(9, 5), university: m(9, 6), highSchoolTerms: "trung học phổ thông (THPT)" },
+];
+
 export const COUNTRIES: CountryInfo[] = [
-  { code: "JP", nameEn: "Japan", nameJa: "日本", school: { start: 4, end: 3 }, university: { start: 4, end: 3 }, highSchoolTerms: "高等学校" },
-  { code: "BA", nameEn: "Bosnia and Herzegovina", nameJa: "ボスニア・ヘルツェゴビナ", school: { start: 9, end: 6 }, university: { start: 10, end: 7 }, highSchoolTerms: "gimnazija, srednja škola" },
-  { code: "HR", nameEn: "Croatia", nameJa: "クロアチア", school: { start: 9, end: 6 }, university: { start: 10, end: 7 }, highSchoolTerms: "gimnazija, srednja škola" },
-  { code: "RS", nameEn: "Serbia", nameJa: "セルビア", school: { start: 9, end: 6 }, university: { start: 10, end: 7 }, highSchoolTerms: "gimnazija, srednja škola" },
-  { code: "NO", nameEn: "Norway", nameJa: "ノルウェー", school: { start: 8, end: 6 }, university: { start: 8, end: 6 }, highSchoolTerms: "videregående skole" },
-  { code: "VN", nameEn: "Vietnam", nameJa: "ベトナム", school: { start: 9, end: 5 }, university: { start: 9, end: 6 }, highSchoolTerms: "trung học phổ thông (THPT)" },
-  { code: "CN", nameEn: "China", nameJa: "中国", school: { start: 9, end: 6 }, university: { start: 9, end: 6 }, highSchoolTerms: "高中 / 高级中学" },
-  { code: "KR", nameEn: "South Korea", nameJa: "韓国", school: { start: 3, end: 2 }, university: { start: 3, end: 2 }, highSchoolTerms: "고등학교" },
-  { code: "NP", nameEn: "Nepal", nameJa: "ネパール", school: { start: 4, end: 3 }, university: { start: 4, end: 3 }, highSchoolTerms: "+2 / higher secondary school" },
-  { code: "ID", nameEn: "Indonesia", nameJa: "インドネシア", school: { start: 7, end: 6 }, university: { start: 9, end: 8 }, highSchoolTerms: "SMA, SMK" },
-  { code: "US", nameEn: "United States", nameJa: "アメリカ合衆国", school: { start: 9, end: 6 }, university: { start: 9, end: 5 }, highSchoolTerms: "high school" },
-  { code: "GB", nameEn: "United Kingdom", nameJa: "イギリス", school: { start: 9, end: 7 }, university: { start: 9, end: 6 }, highSchoolTerms: "sixth form, college (A-levels)" },
+  { code: "JP", nameEn: "Japan", nameJa: "日本", school: m(4, 3), university: m(4, 3), highSchoolTerms: "高等学校" },
+  ...LIST.sort((a, b) => a.nameEn.localeCompare(b.nameEn)),
 ];
 
 export function findCountry(code: string): CountryInfo | undefined {
@@ -50,7 +91,7 @@ export function countryLabel(code: string): string {
 export function typicalMonths(code: string, university: boolean): { start: number; end: number } | null {
   const c = findCountry(code);
   if (!c) return null;
-  return university ? c.university : c.school;
+  return (university ? c.university : c.school) ?? null;
 }
 
 /* ---------- degrees ---------- */

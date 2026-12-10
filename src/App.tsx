@@ -1,147 +1,46 @@
 /**
- * App shell: owns the single Rirekisho state object and wires the toolbar,
- * checks panel, form and preview together.
+ * Root: picks the page for the current URL and guards the editor.
  *
- * Data flow: Form edits -> setDoc -> auto-save to localStorage -> Preview and
- * validate() re-render from the same object. There is no backend.
+ *   /         landing page (public), English
+ *   /vi …     the landing page in another language (see src/i18n/landing.ts)
+ *   /signup   create an account (email or Google)
+ *   /login    log in
+ *   /forgot   request a password-reset email
+ *   /two-factor  turn on the optional authenticator-app code
+ *   /app      the editor: needs a session, plus the code if the account turned two-factor on
+ *
+ * The guard runs in the browser. That is enough here because the CV itself
+ * never leaves the browser; if CVs are ever stored in Supabase, the database
+ * must also require aal2 in its row-level security policies (see SETUP_AUTH.md).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Form } from "./components/Form";
-import { Preview } from "./components/Preview";
-import { sampleRirekisho } from "./lib/sample";
-import { clearSaved, emptyRirekisho, loadSaved, parseRirekisho, save } from "./lib/storage";
-import type { Rirekisho } from "./lib/types";
-import { validate } from "./lib/validate";
+import { useEffect } from "react";
+import { isLang } from "./i18n/landing";
+import { navigate, useLocation } from "./lib/router";
+import { authConfigured } from "./lib/supabase";
+import { useAuth } from "./lib/useAuth";
+import { AuthPage } from "./pages/Auth";
+import { Editor } from "./pages/Editor";
+import { Landing } from "./pages/Landing";
 
 export default function App() {
-  const [doc, setDoc] = useState<Rirekisho>(() => loadSaved() ?? emptyRirekisho());
-  const [saveFailed, setSaveFailed] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const { path, query } = useLocation();
+  const auth = useAuth();
 
-  useEffect(() => setSaveFailed(!save(doc)), [doc]);
+  // Logged-out visitors who open /app go to log in first, then come back.
+  const needsLogin = path === "/app" && authConfigured && !auth.loading && auth.step === "signed-out";
+  useEffect(() => {
+    if (needsLogin) navigate("/login?next=/app", true);
+  }, [needsLogin]);
 
-  const issues = useMemo(() => validate(doc), [doc]);
-  const errors = issues.filter((i) => i.level === "error");
-  const warnings = issues.filter((i) => i.level === "warning");
-  const checksState = errors.length ? "has-errors" : warnings.length ? "has-warnings" : "ok";
-
-  function exportJson() {
-    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "rirekisho.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
+  if (path === "/signup") return <AuthPage mode="signup" auth={auth} next={query.get("next")} />;
+  if (path === "/login") return <AuthPage mode="login" auth={auth} next={query.get("next")} />;
+  if (path === "/two-factor") return <AuthPage mode="two-factor" auth={auth} next={query.get("next") ?? "/app"} />;
+  if (path === "/forgot") return <AuthPage mode="forgot" auth={auth} next={null} />;
+  if (path === "/app") {
+    if (auth.step === "ready" && auth.user && !auth.recovering) return <Editor user={auth.user} has2fa={auth.has2fa} />;
+    // Not configured, still loading, or a two-factor / password step is due: the auth page shows the right screen.
+    return <AuthPage mode="login" auth={auth} next="/app" />;
   }
-
-  async function importJson(file: File) {
-    try {
-      setDoc(parseRirekisho(await file.text()));
-    } catch (err) {
-      alert((err as Error).message);
-    }
-  }
-
-  function printPdf() {
-    if (errors.length && !confirm(`There are ${errors.length} problems in the checks panel. Print anyway?`)) return;
-    window.print();
-  }
-
-  function startOver() {
-    if (!confirm("Clear everything and start a new rirekisho? Export a JSON backup first if you need it.")) return;
-    clearSaved();
-    setDoc(emptyRirekisho());
-  }
-
-  return (
-    <div className="app">
-      <header className="toolbar no-print">
-        <div className="brand">
-          <span className="seal" aria-hidden="true">
-            履
-          </span>
-          <div>
-            <strong>Rirekisho Maker</strong>
-            <span>Japanese CV from English input. Your data stays in this browser.</span>
-          </div>
-        </div>
-        <div className="actions">
-          <div className="file-actions">
-            <button type="button" className="ghost" onClick={() => setDoc(sampleRirekisho())}>
-              Load sample
-            </button>
-            <button type="button" className="ghost" onClick={startOver}>
-              New
-            </button>
-            <button type="button" className="ghost" onClick={() => fileInput.current?.click()}>
-              Import JSON
-            </button>
-            <button type="button" className="ghost" onClick={exportJson}>
-              Export JSON
-            </button>
-          </div>
-          <input
-            ref={fileInput}
-            type="file"
-            accept="application/json"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) importJson(f);
-              e.target.value = "";
-            }}
-          />
-          <button type="button" className="primary" onClick={printPdf}>
-            Print / Save as PDF
-          </button>
-        </div>
-      </header>
-
-      {saveFailed && (
-        <div className="banner no-print">
-          Auto-save failed (browser storage is full, probably because of the photo). Use Export JSON to keep a copy.
-        </div>
-      )}
-
-      <main className="layout">
-        <aside className="editor no-print">
-          <section className={`checks ${checksState}`} aria-live="polite" aria-label="Checks">
-            <div className="checks-head">
-              <h2>Checks</h2>
-              {issues.length > 0 && (
-                <span className="checks-count">
-                  {errors.length} to fix, {warnings.length} {warnings.length === 1 ? "note" : "notes"}
-                </span>
-              )}
-            </div>
-            {issues.length === 0 && <p>Everything looks complete. Print when you are ready.</p>}
-            {errors.length > 0 && (
-              <>
-                <h3 className="error">Fix before printing</h3>
-                <ul>
-                  {errors.map((i, n) => (
-                    <li key={n}>{i.message}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {warnings.length > 0 && (
-              <>
-                <h3 className="warning">Worth a look</h3>
-                <ul>
-                  {warnings.map((i, n) => (
-                    <li key={n}>{i.message}</li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-          <Form value={doc} onChange={setDoc} />
-        </aside>
-        <section className="preview">
-          <Preview value={doc} />
-        </section>
-      </main>
-    </div>
-  );
+  const lang = path.split("/")[1] ?? "";
+  return <Landing auth={auth} lang={isLang(lang) ? lang : "en"} />;
 }

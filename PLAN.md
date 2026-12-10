@@ -1,4 +1,4 @@
-# Rirekisho Maker: build plan
+# Japan CV Builder: build plan
 
 ## Problem
 International job hunters in Japan must submit a rirekisho (履歴書), a Japanese CV with a fixed layout and strict phrasing rules: Japanese era dates, 入学/卒業/修了 for each school, 入社/退社 for each job, 現在に至る, a right-aligned 以上 at the end, and so on. People who don't read Japanese well get these wrong, and recruiters notice.
