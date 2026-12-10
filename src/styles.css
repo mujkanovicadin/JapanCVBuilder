@@ -286,6 +286,8 @@ button.add { align-self: flex-start; }
   .preview { position: static; max-height: none; overflow: visible; padding: 0; }
   .pages { zoom: 1; gap: 0; }
   .page { box-shadow: none; page-break-after: always; break-after: page; }
+  .photo.editable { outline: none !important; background: none !important; }
+  .photo.editable::after { content: none !important; }
 }
 
 /* ---------- helpers inside the form: name helper, photo cropper, print guide ---------- */
@@ -296,6 +298,29 @@ button.add { align-self: flex-start; }
 .crop-controls { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 180px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .crop-controls label { display: flex; flex-direction: column; gap: 2px; }
 .crop-controls .field-hint { font-weight: 400; }
+
+/* Photo section: a 3:4 frame you can click or drop onto, beside its buttons. */
+.photo-pick { display: flex; gap: 14px; align-items: flex-start; }
+.photo-drop {
+  flex-shrink: 0; width: 90px; height: 120px; padding: 0; overflow: hidden;
+  display: grid; place-items: center;
+  font-size: 13px; color: var(--muted); background: var(--field);
+  border: 1.5px dashed var(--rule-strong); border-radius: var(--r-control); cursor: pointer;
+}
+.photo-drop img { width: 100%; height: 100%; object-fit: cover; }
+.photo-drop:hover, .photo-drop.over { border-color: var(--accent); color: var(--accent); background: var(--accent-tint); }
+.photo-pick-text { display: grid; gap: 10px; }
+.photo-pick-text .field-hint { margin: 0; }
+
+/* The paper's photo box, in the editor only: click or drop to add a photo. */
+.photo.editable { cursor: pointer; position: relative; }
+.photo.editable:hover, .photo.editable.over, .photo.editable:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1mm; background: var(--accent-tint);
+}
+.photo.editable:hover::after, .photo.editable.over::after, .photo.editable:focus-visible::after {
+  content: attr(title); position: absolute; inset: auto 0 0 0; padding: 1.2mm 0;
+  font-family: var(--sans); font-size: 7.5pt; color: #fff; background: var(--accent);
+}
 .error-text { color: var(--vermilion); }
 .steps { padding-left: 20px; margin-top: 0; }
 .steps li { margin-bottom: 8px; padding-left: 2px; }
@@ -330,3 +355,4 @@ button.add { align-self: flex-start; }
 .helper-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
 .helper-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding-bottom: 14px; }
 .helper-foot .field-hint { flex: 1; min-width: 200px; }
+#photo-section { scroll-margin-top: 24px; }

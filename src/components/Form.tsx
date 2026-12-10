@@ -7,7 +7,7 @@
  * The form is "controlled": it never keeps its own copy of the data. Every edit
  * calls onChange with a new Rirekisho object, and App.tsx stores it.
  */
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import { useState, type ChangeEvent, type DragEvent, type ReactNode } from "react";
 import { COUNTRIES, DEGREE_FIELDS, findCountry, typicalMonths, type DegreeLevel } from "../lib/countries";
 import { toHiragana } from "../lib/katakana";
 import { NAME_LANGUAGES, nameToKatakana, type NameLanguage } from "../lib/names";
@@ -25,6 +25,74 @@ import type {
 interface Props {
   value: Rirekisho;
   onChange: (next: Rirekisho) => void;
+  /** A photo waiting to be cropped. The editor owns it, so the paper's photo box can start a crop too. */
+  photoFile: File | null;
+  onPhotoFile: (file: File | null) => void;
+  /** Open the file picker. */
+  onPickPhoto: () => void;
+}
+
+/** First image file from a drop, or null. */
+export function droppedImage(e: DragEvent<HTMLElement>): File | null {
+  const file = e.dataTransfer.files?.[0];
+  return file && file.type.startsWith("image/") ? file : null;
+}
+
+function PhotoSection({ photo, file, onFile, onPick, onRemove, onCropped }: {
+  photo: string;
+  file: File | null;
+  onFile: (f: File | null) => void;
+  onPick: () => void;
+  onRemove: () => void;
+  onCropped: (dataUrl: string) => void;
+}) {
+  const [over, setOver] = useState(false);
+  return (
+    <section id="photo-section">
+      <h2>Photo <span className="ja" lang="ja">写真</span></h2>
+      {file ? (
+        <PhotoCropper file={file} onDone={onCropped} onCancel={() => onFile(null)} />
+      ) : (
+        <div className="photo-pick">
+          <button
+            type="button"
+            className={`photo-drop${over ? " over" : ""}`}
+            onClick={onPick}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              const f = droppedImage(e);
+              if (f) onFile(f);
+            }}
+            aria-label={photo ? "Change photo" : "Add a photo"}
+          >
+            {photo ? <img src={photo} alt="" /> : <span>Add photo</span>}
+          </button>
+          <div className="photo-pick-text">
+            <p className="field-hint">
+              3 x 4 cm portrait, plain background, taken within the last 3 months. Click the box, drop an image on it,
+              or click the photo space on the document.
+            </p>
+            <div className="row">
+              <button type="button" onClick={onPick}>
+                {photo ? "Change photo" : "Upload photo"}
+              </button>
+              {photo && (
+                <button type="button" className="link" onClick={onRemove}>
+                  Remove photo
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 /* ---------- small reusable inputs ---------- */
@@ -104,8 +172,7 @@ const removeAt = <T,>(list: T[], index: number): T[] => list.filter((_, i) => i 
 
 /* ---------- the form ---------- */
 
-export function Form({ value: r, onChange }: Props) {
-  const [photoFile, setPhotoFile] = useState<File | null>(null);
+export function Form({ value: r, onChange, photoFile, onPhotoFile, onPickPhoto }: Props) {
   const [latinName, setLatinName] = useState("");
   const [nameLang, setNameLang] = useState<NameLanguage>("en");
 
@@ -116,12 +183,6 @@ export function Form({ value: r, onChange }: Props) {
   const setEdu = (i: number, patch: Partial<EducationEntry>) => set("education", updateAt(r.education, i, patch));
   const setWork = (i: number, patch: Partial<WorkEntry>) => set("work", updateAt(r.work, i, patch));
   const setLic = (i: number, patch: Partial<LicenseEntry>) => set("licenses", updateAt(r.licenses, i, patch));
-
-  function onPhoto(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) setPhotoFile(file);
-    e.target.value = ""; // allow choosing the same file again
-  }
 
   /** Fill name (katakana) and furigana (hiragana) from the name as spelled in its own language. */
   function suggestKatakana() {
@@ -143,6 +204,18 @@ export function Form({ value: r, onChange }: Props) {
           <DateInput value={r.asOf} onChange={(v) => v && set("asOf", v)} />
         </Field>
       </section>
+
+      <PhotoSection
+        photo={r.photo}
+        file={photoFile}
+        onFile={onPhotoFile}
+        onPick={onPickPhoto}
+        onRemove={() => set("photo", "")}
+        onCropped={(url) => {
+          set("photo", url);
+          onPhotoFile(null);
+        }}
+      />
 
       <section>
         <h2>Personal details <span className="ja" lang="ja">個人情報</span></h2>
@@ -183,24 +256,6 @@ export function Form({ value: r, onChange }: Props) {
         </Field>
         <Field label="Gender (性別), optional" hint="Optional on the 2021 government template. Leave empty to omit.">
           <input value={r.gender} onChange={text("gender")} placeholder="e.g. 男 / 女 / leave empty" />
-        </Field>
-        <Field label="Photo (写真)" hint="3 x 4 cm portrait, plain background, taken within 3 months.">
-          <input type="file" accept="image/*" onChange={onPhoto} />
-          {photoFile && (
-            <PhotoCropper
-              file={photoFile}
-              onDone={(url) => {
-                set("photo", url);
-                setPhotoFile(null);
-              }}
-              onCancel={() => setPhotoFile(null)}
-            />
-          )}
-          {r.photo && (
-            <button type="button" className="link" onClick={() => set("photo", "")}>
-              Remove photo
-            </button>
-          )}
         </Field>
         <Field label="Postal code (〒)">
           <input value={r.postalCode} onChange={text("postalCode")} placeholder="464-8601" />

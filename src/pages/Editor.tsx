@@ -19,6 +19,18 @@ import { validate } from "../lib/validate";
 
 export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
   const [doc, setDoc] = useState<Rirekisho>(() => loadSaved(user.id) ?? emptyRirekisho());
+  // A photo waiting to be cropped. It can come from the form's photo section or
+  // from the photo box on the paper, so it lives here; the cropper shows in the form.
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const pickPhoto = () => photoInput.current?.click();
+  const takePhoto = (file: File) => {
+    setPhotoFile(file);
+    // Bring the cropper into view when the click came from the paper.
+    requestAnimationFrame(() =>
+      document.getElementById("photo-section")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
   const [saveFailed, setSaveFailed] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -161,10 +173,21 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
               </>
             )}
           </section>
-          <Form value={doc} onChange={setDoc} />
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) takePhoto(file);
+              e.target.value = ""; // allow choosing the same file again
+            }}
+          />
+          <Form value={doc} onChange={setDoc} photoFile={photoFile} onPhotoFile={setPhotoFile} onPickPhoto={pickPhoto} />
         </aside>
         <section className="preview">
-          <Preview value={doc} />
+          <Preview value={doc} photo={{ pick: pickPhoto, drop: takePhoto }} />
         </section>
       </main>
     </div>

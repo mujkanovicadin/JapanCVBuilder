@@ -6,6 +6,7 @@
  * Row counts come from history.ts so validation and layout always agree.
  * Printing hides everything except these pages (see styles.css @media print).
  */
+import { useState, type DragEvent, type KeyboardEvent } from "react";
 import { ageOn, formatFullDate } from "../lib/dates";
 import {
   historyLines,
@@ -48,7 +49,40 @@ function HistoryHead({ title }: { title: string }) {
   );
 }
 
-export function Preview({ value: r }: { value: Rirekisho }) {
+/** In the editor the photo box takes a click or a dropped image; elsewhere it is plain paper. */
+export interface PhotoActions {
+  pick: () => void;
+  drop: (file: File) => void;
+}
+
+export function Preview({ value: r, photo }: { value: Rirekisho; photo?: PhotoActions }) {
+  const [over, setOver] = useState(false);
+  const editable = photo
+    ? {
+        role: "button",
+        tabIndex: 0,
+        title: r.photo ? "Change photo" : "Add a photo",
+        "aria-label": r.photo ? "Change photo" : "Add a photo",
+        onClick: photo.pick,
+        onKeyDown: (e: KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            photo.pick();
+          }
+        },
+        onDragOver: (e: DragEvent) => {
+          e.preventDefault();
+          setOver(true);
+        },
+        onDragLeave: () => setOver(false),
+        onDrop: (e: DragEvent) => {
+          e.preventDefault();
+          setOver(false);
+          const f = e.dataTransfer.files?.[0];
+          if (f && f.type.startsWith("image/")) photo.drop(f);
+        },
+      }
+    : {};
   const history = historyLines(r);
   const page1 = fill(history, PAGE1_HISTORY_ROWS);
   const page2 = fill(history.slice(PAGE1_HISTORY_ROWS), PAGE2_HISTORY_ROWS);
@@ -87,7 +121,7 @@ export function Preview({ value: r }: { value: Rirekisho }) {
               </tr>
             </tbody>
           </table>
-          <div className="photo">
+          <div className={`photo${photo ? " editable" : ""}${over ? " over" : ""}`} {...editable}>
             {r.photo ? (
               <img src={r.photo} alt="Applicant" />
             ) : (
