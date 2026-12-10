@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { CvImport } from "../components/CvImport";
 import { Form } from "../components/Form";
 import { Preview } from "../components/Preview";
 import { linkTo, navigate } from "../lib/router";
@@ -22,6 +23,7 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
   // A photo waiting to be cropped. It can come from the form's photo section or
   // from the photo box on the paper, so it lives here; the cropper shows in the form.
   const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [pasting, setPasting] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const pickPhoto = () => photoInput.current?.click();
   const takePhoto = (file: File) => {
@@ -88,6 +90,9 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
         </div>
         <div className="actions">
           <div className="file-actions">
+            <button type="button" className="ghost" onClick={() => setPasting(true)}>
+              Paste CV
+            </button>
             <button type="button" className="ghost" onClick={() => setDoc(sampleRirekisho())}>
               Load sample
             </button>
@@ -139,6 +144,8 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
           Auto-save failed (browser storage is full, probably because of the photo). Use Export JSON to keep a copy.
         </div>
       )}
+
+      <CvImport open={pasting} doc={doc} onClose={() => setPasting(false)} onApply={setDoc} />
 
       <main className="layout">
         <aside className="editor no-print">
