@@ -4,13 +4,14 @@ Make a correctly formatted Japanese rirekisho (履歴書, CV) from English-frien
 
 You pick statuses from dropdowns ("graduated", "expected to graduate", "left for personal reasons"); the app writes the Japanese the way recruiters expect: 入学 / 卒業 / 修了見込み, 一身上の都合により退社, 現在に至る, 以上, Japanese-era dates (令和元年), and age (満). The output follows the 2021 Ministry of Health, Labour and Welfare template and prints on two A4 pages.
 
-Privacy: the CV never leaves the browser. It is stored in localStorage (one copy per account) and in JSON files you export yourself. Accounts (Supabase) hold only the email, sign-in details and the two-factor factor.
+Privacy: the CV never leaves the browser. It is stored in localStorage (one copy for guests, one per account) and in JSON files you export yourself. The account menu can remove it from the browser, for shared computers. Accounts (Supabase) hold only the email, sign-in details and the two-factor factor.
 
 ## Pages
 
 - `/` landing page: a sample rirekisho with red-pen notes, a scroll walkthrough, live checks, supported countries, privacy, printing, FAQ.
 - `/signup`, `/login`, `/forgot`: email and password or Google, with an optional authenticator-app code (TOTP 2FA) that users can turn on at `/two-factor`.
-- `/app`: the editor. Opens for any signed-in account; accounts with two-factor on must enter the code first.
+- `/app`: the editor. Works without an account (guest copy in this browser); signing up later takes the guest copy over. Accounts with two-factor on must enter the code first.
+- `/privacy`: privacy policy. Unknown paths get a real 404 (`public/404.html`).
 
 Accounts need two environment variables. Without them the landing page works and the account pages say accounts are off. See [SETUP_AUTH.md](SETUP_AUTH.md).
 
@@ -22,13 +23,13 @@ Requires Node.js 20 or newer.
 npm install
 cp .env.example .env.local   # then fill in the Supabase values
 npm run dev        # open http://localhost:5179
-npm test           # 80 unit tests (rules, names, accounts)
+npm test           # 89 unit tests (rules, names, accounts, CV reader, file import)
 npm run build      # type-check and build static files into dist/
 ```
 
 ## How to test it by hand (5 minutes)
 
-1. `npm run dev`, open the URL, click **Start free**, create an account and add an authenticator app.
+1. `npm run dev`, open the URL, click **Start free**: the editor opens without an account. Accounts and two-factor are optional, from the account menu.
 2. In the editor, click **Load sample**. The right side shows a filled rirekisho for a fictional person.
 3. Check the rules:
    - Switch **Date style** between Western and Japanese era. All dates change together; May 2019 shows 令和元.

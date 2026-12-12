@@ -174,7 +174,7 @@ function Credentials({ mode, next }: { mode: FormMode; next: string }) {
     forgot: "Reset your password",
   };
   const leads: Record<FormMode, string> = {
-    signup: "Your rirekisho stays in this browser. The account keeps it yours on a shared computer.",
+    signup: "Optional: the editor works without one. An account gives you your own copy in this browser and lets you add two-factor sign-in. Your rirekisho itself stays on this device.",
     login: "Welcome back.",
     forgot: "Enter your account email and we'll send you a link to choose a new password.",
   };
@@ -233,6 +233,16 @@ function Credentials({ mode, next }: { mode: FormMode; next: string }) {
             Back to log in
           </a>
         )}
+      </p>
+      <p className="auth-small">
+        {mode === "signup" && "By creating an account you agree to how we handle your data: "}
+        <a href="/privacy" onClick={linkTo("/privacy")}>
+          Privacy policy
+        </a>
+        {" · "}
+        <a href="/app" onClick={linkTo("/app")}>
+          Use the editor without an account
+        </a>
       </p>
     </Sheet>
   );

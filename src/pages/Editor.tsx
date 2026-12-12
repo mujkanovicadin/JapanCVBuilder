@@ -13,13 +13,15 @@ import { Form } from "../components/Form";
 import { Preview } from "../components/Preview";
 import { linkTo, navigate } from "../lib/router";
 import { sampleRirekisho } from "../lib/sample";
-import { clearSaved, emptyRirekisho, loadSaved, parseRirekisho, save } from "../lib/storage";
-import { supabase } from "../lib/supabase";
+import { authConfigured, supabase } from "../lib/supabase";
+import { clearSaved, emptyRirekisho, GUEST, loadForUser, parseRirekisho, save } from "../lib/storage";
 import type { Rirekisho } from "../lib/types";
 import { validate } from "../lib/validate";
 
-export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
-  const [doc, setDoc] = useState<Rirekisho>(() => loadSaved(user.id) ?? emptyRirekisho());
+/** `user` is null for someone using the editor without an account. */
+export function Editor({ user, has2fa }: { user: User | null; has2fa: boolean }) {
+  const storeId = user?.id ?? GUEST;
+  const [doc, setDoc] = useState<Rirekisho>(() => loadForUser(storeId) ?? emptyRirekisho());
   // A photo waiting to be cropped. It can come from the form's photo section or
   // from the photo box on the paper, so it lives here; the cropper shows in the form.
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -36,7 +38,11 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setSaveFailed(!save(user.id, doc)), [user.id, doc]);
+  // Skipped once the CV has been removed on purpose, so the removal sticks.
+  const removed = useRef(false);
+  useEffect(() => {
+    if (!removed.current) setSaveFailed(!save(storeId, doc));
+  }, [storeId, doc]);
 
   const issues = useMemo(() => validate(doc), [doc]);
   const errors = issues.filter((i) => i.level === "error");
@@ -65,14 +71,23 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
     window.print();
   }
 
-  async function signOut() {
+  /** For shared computers: the saved CV is readable by anyone using this browser. */
+  function removeFromBrowser(): boolean {
+    if (!confirm("Remove your rirekisho from this browser? Export JSON first if you want to keep a copy.")) return false;
+    removed.current = true;
+    clearSaved(storeId);
+    return true;
+  }
+
+  async function signOut(remove: boolean) {
+    if (remove && !removeFromBrowser()) return;
     await supabase?.auth.signOut();
     navigate("/", true);
   }
 
   function startOver() {
     if (!confirm("Clear everything and start a new rirekisho? Export a JSON backup first if you need it.")) return;
-    clearSaved(user.id);
+    clearSaved(storeId);
     setDoc(emptyRirekisho());
   }
 
@@ -121,19 +136,56 @@ export function Editor({ user, has2fa }: { user: User; has2fa: boolean }) {
             Print / Save as PDF
           </button>
           <details className="account">
-            <summary aria-label={`Account: ${user.email ?? ""}`}>{(user.email ?? "?").slice(0, 1).toUpperCase()}</summary>
+            <summary aria-label={user ? `Account: ${user.email ?? ""}` : "Account"}>
+              {user ? (user.email ?? "?").slice(0, 1).toUpperCase() : "?"}
+            </summary>
             <div className="account-menu">
-              <p>{user.email}</p>
-              {has2fa ? (
-                <p className="account-note">Two-factor sign-in is on.</p>
+              {user ? (
+                <>
+                  <p>{user.email}</p>
+                  {has2fa ? (
+                    <p className="account-note">Two-factor sign-in is on.</p>
+                  ) : (
+                    <a className="ghost btn" href="/two-factor" onClick={linkTo("/two-factor")}>
+                      Turn on two-factor sign-in
+                    </a>
+                  )}
+                  <button type="button" className="ghost" onClick={() => void signOut(false)}>
+                    Sign out
+                  </button>
+                  <button type="button" className="ghost" onClick={() => void signOut(true)}>
+                    Sign out and remove my CV from this browser
+                  </button>
+                </>
               ) : (
-                <a className="ghost btn" href="/two-factor" onClick={linkTo("/two-factor")}>
-                  Turn on two-factor sign-in
-                </a>
+                <>
+                  <p>Not signed in. Your rirekisho is saved in this browser only.</p>
+                  {authConfigured && (
+                    <>
+                      <a className="ghost btn" href="/signup?next=/app" onClick={linkTo("/signup?next=/app")}>
+                        Create a free account
+                      </a>
+                      <a className="ghost btn" href="/login?next=/app" onClick={linkTo("/login?next=/app")}>
+                        Log in
+                      </a>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    className="ghost"
+                    onClick={() => {
+                      if (!removeFromBrowser()) return;
+                      removed.current = false;
+                      setDoc(emptyRirekisho());
+                    }}
+                  >
+                    Remove my CV from this browser
+                  </button>
+                </>
               )}
-              <button type="button" className="ghost" onClick={signOut}>
-                Sign out
-              </button>
+              <p className="account-small">
+                On a shared computer, remove your CV when you finish. <a href="/privacy">Privacy policy</a>
+              </p>
             </div>
           </details>
         </div>

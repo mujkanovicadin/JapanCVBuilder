@@ -398,6 +398,9 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   box-shadow: 0 12px 30px rgb(27 34 48 / 0.14);
 }
 .account-menu p { margin: 0 0 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.account-menu { min-width: 290px; }
+.account-menu button, .account-menu .btn { text-align: left; white-space: normal; height: auto; min-height: 36px; padding: 7px 10px; }
+.account-menu .account-small { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 12px; }
 .account-menu { display: grid; gap: 6px; }
 .account-menu .btn { justify-content: flex-start; text-decoration: none; color: var(--ink); }
 .account-menu .account-note { color: var(--ink); }
@@ -487,3 +490,19 @@ button.primary.wide { width: 100%; min-height: 46px; font-size: 15px; margin-top
   .walk-paper .pages { zoom: 0.44; }
   .auth-sheet { padding: 24px 20px; }
 }
+
+/* ---------- privacy policy and other plain pages ---------- */
+.legal { min-height: 100dvh; background: var(--paper, #fbfbfc); color: var(--ink); }
+.legal-bar {
+  height: var(--bar-h, 64px); display: flex; align-items: center;
+  padding: 0 max(24px, calc((100vw - 760px) / 2)); border-bottom: 1px solid var(--rule);
+}
+.legal-body { max-width: 700px; margin: 0 auto; padding: 48px 24px 80px; font-size: 17px; line-height: 1.65; }
+.legal-body h1 { margin: 0 0 6px; font-size: 36px; letter-spacing: -0.02em; }
+.legal-body h2 { margin: 36px 0 8px; font-size: 21px; }
+.legal-body ul { padding-left: 22px; }
+.legal-body li + li { margin-top: 6px; }
+.legal-body a { color: var(--accent); }
+.legal-updated { margin: 0 0 28px; color: var(--muted); font-size: 15px; }
+.legal-back { margin-top: 48px; }
+.page-loading { min-height: 100dvh; }

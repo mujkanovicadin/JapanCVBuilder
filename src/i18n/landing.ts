@@ -92,7 +92,7 @@ const en: LandingText = {
     h1: "Your job in Japan starts with *one page*.",
     sub: "Answer in English. Japan CV Builder writes your rirekisho {(履歴書)} in the Japanese recruiters expect, checks every box and prints it on A4.",
     cta: "Start my rirekisho, free",
-    promise: "Free. No card. Works on your phone.",
+    promise: "Free. No sign-up needed. Works on your phone.",
     pickerLabel: "See a sample rirekisho for someone from",
     pickerAria: "Show a sample from",
     notesAria: (c) => `What the app wrote for the sample from ${theCountry(c)}`,
@@ -196,8 +196,8 @@ const en: LandingText = {
     items: [
       ["Is it really free?", "Yes. Making, saving and printing your rirekisho costs nothing."],
       [
-        "Why do I need an account?",
-        "It keeps each person's rirekisho separate on a shared computer. You can add two-factor sign-in for extra protection.",
+        "Do I need an account?",
+        "No. Start right away and your rirekisho is saved in this browser. An account gives each person who signs in on this browser their own copy, with optional two-factor sign-in. The CV still stays on the device, so on a shared computer remove it when you finish.",
       ],
       [
         "Do companies accept a typed rirekisho?",
@@ -239,7 +239,7 @@ const vi: LandingText = {
     h1: "Công việc ở Nhật bắt đầu từ *một trang giấy*.",
     sub: "Điền bằng tiếng Anh. Japan CV Builder viết rirekisho {(履歴書)} của bạn bằng thứ tiếng Nhật nhà tuyển dụng mong đợi, kiểm tra từng ô và in ra khổ A4.",
     cta: "Tạo rirekisho miễn phí",
-    promise: "Miễn phí. Không cần thẻ. Dùng được trên điện thoại.",
+    promise: "Miễn phí. Không cần đăng ký. Dùng được trên điện thoại.",
     pickerLabel: "Xem rirekisho mẫu của một người đến từ",
     pickerAria: "Xem mẫu của người đến từ",
     notesAria: (c) => `Những gì ứng dụng viết cho mẫu từ ${c}`,
@@ -347,8 +347,8 @@ const vi: LandingText = {
     items: [
       ["Có thật sự miễn phí không?", "Có. Tạo, lưu và in rirekisho đều không mất phí."],
       [
-        "Sao tôi cần tài khoản?",
-        "Tài khoản giữ rirekisho của mỗi người riêng biệt trên máy dùng chung. Bạn có thể bật đăng nhập hai lớp để bảo vệ thêm.",
+        "Tôi có cần tài khoản không?",
+        "Không. Bạn có thể bắt đầu ngay, rirekisho được lưu trong trình duyệt này. Tài khoản giúp mỗi người đăng nhập trên trình duyệt này có bản riêng, kèm tùy chọn đăng nhập hai lớp. CV vẫn nằm trên thiết bị, nên trên máy dùng chung, hãy xóa nó khi dùng xong.",
       ],
       [
         "Công ty có nhận rirekisho đánh máy không?",
@@ -394,7 +394,7 @@ const ne: LandingText = {
     h1: "जापानमा तपाईंको जागिर *एउटा पानाबाट* सुरु हुन्छ।",
     sub: "अंग्रेजीमा जवाफ दिनुहोस्। Japan CV Builder ले तपाईंको rirekisho {(履歴書)} भर्ती गर्नेहरूले अपेक्षा गर्ने जापानी भाषामा लेख्छ, हरेक कोठा जाँच्छ र A4 मा प्रिन्ट गर्छ।",
     cta: "मेरो rirekisho निःशुल्क सुरु गर्नुहोस्",
-    promise: "निःशुल्क। कार्ड चाहिँदैन। फोनमा पनि चल्छ।",
+    promise: "निःशुल्क। दर्ता गर्नु पर्दैन। फोनमा पनि चल्छ।",
     pickerLabel: "यी देशका व्यक्तिको नमुना rirekisho हेर्नुहोस्:",
     pickerAria: "नमुना देखाउनुहोस्",
     notesAria: (c) => `${c} बाट आएको नमुनाका लागि एपले लेखेका कुरा`,
@@ -505,8 +505,8 @@ const ne: LandingText = {
     items: [
       ["साँच्चै निःशुल्क हो?", "हो। rirekisho बनाउन, सेभ गर्न र प्रिन्ट गर्न कुनै शुल्क लाग्दैन।"],
       [
-        "मलाई खाता किन चाहिन्छ?",
-        "साझा कम्प्युटरमा हरेक व्यक्तिको rirekisho छुट्टै राख्छ। थप सुरक्षाका लागि दुई-चरणको साइन-इन खोल्न सकिन्छ।",
+        "मलाई खाता चाहिन्छ?",
+        "चाहिँदैन। तुरुन्तै सुरु गर्नुहोस्, तपाईंको rirekisho यही ब्राउजरमा सेभ हुन्छ। खाताले यस ब्राउजरमा साइन इन गर्ने हरेक व्यक्तिलाई छुट्टै प्रति दिन्छ, साथै ऐच्छिक दुई-चरणको साइन-इन। CV उपकरणमै रहन्छ, त्यसैले साझा कम्प्युटरमा काम सकेपछि यसलाई हटाउनुहोस्।",
       ],
       [
         "के कम्पनीहरूले टाइप गरिएको rirekisho स्वीकार्छन्?",
@@ -552,7 +552,7 @@ const th: LandingText = {
     h1: "งานของคุณในญี่ปุ่นเริ่มต้นจาก*กระดาษแผ่นเดียว*",
     sub: "ตอบเป็นภาษาอังกฤษ แล้ว Japan CV Builder จะเขียน rirekisho {(履歴書)} เป็นภาษาญี่ปุ่นแบบที่ฝ่ายสรรหาคาดหวัง ตรวจทุกช่อง และพิมพ์บนกระดาษ A4",
     cta: "เริ่มทำ rirekisho ฟรี",
-    promise: "ฟรี ไม่ต้องใช้บัตร ใช้บนมือถือได้",
+    promise: "ฟรี ไม่ต้องสมัครสมาชิก ใช้บนมือถือได้",
     pickerLabel: "ดูตัวอย่าง rirekisho ของคนจาก",
     pickerAria: "แสดงตัวอย่างจาก",
     notesAria: (c) => `สิ่งที่แอปเขียนให้ตัวอย่างจาก${c}`,
@@ -660,8 +660,8 @@ const th: LandingText = {
     items: [
       ["ฟรีจริงไหม", "จริง สร้าง บันทึก และพิมพ์ rirekisho ไม่มีค่าใช้จ่าย"],
       [
-        "ทำไมต้องมีบัญชี",
-        "บัญชีแยก rirekisho ของแต่ละคนบนคอมพิวเตอร์ที่ใช้ร่วมกัน และเปิดการเข้าสู่ระบบสองขั้นตอนเพิ่มได้เพื่อความปลอดภัย",
+        "ต้องมีบัญชีไหม",
+        "ไม่ต้อง เริ่มได้ทันที rirekisho จะถูกบันทึกในเบราว์เซอร์นี้ บัญชีช่วยให้แต่ละคนที่เข้าสู่ระบบในเบราว์เซอร์นี้มีสำเนาของตัวเอง พร้อมตัวเลือกการเข้าสู่ระบบสองขั้นตอน แต่ CV ยังอยู่บนอุปกรณ์ ถ้าใช้คอมพิวเตอร์ร่วมกัน ให้ลบออกเมื่อใช้เสร็จ",
       ],
       [
         "บริษัทรับ rirekisho ที่พิมพ์ด้วยคอมพิวเตอร์ไหม",
@@ -707,7 +707,7 @@ const pt: LandingText = {
     h1: "Seu emprego no Japão começa com *uma página*.",
     sub: "Responda em inglês. O Japan CV Builder escreve seu rirekisho {(履歴書)} no japonês que os recrutadores esperam, confere cada campo e imprime em A4.",
     cta: "Criar meu rirekisho grátis",
-    promise: "Grátis. Sem cartão. Funciona no celular.",
+    promise: "Grátis. Sem cadastro. Funciona no celular.",
     pickerLabel: "Veja um rirekisho de exemplo de alguém de",
     pickerAria: "Mostrar um exemplo de",
     notesAria: (c) => `O que o app escreveu no exemplo (${c})`,
@@ -819,8 +819,8 @@ const pt: LandingText = {
     items: [
       ["É grátis mesmo?", "Sim. Criar, salvar e imprimir seu rirekisho não custa nada."],
       [
-        "Por que preciso de uma conta?",
-        "Ela mantém o rirekisho de cada pessoa separado num computador compartilhado. Você pode ativar o login em duas etapas para mais proteção.",
+        "Preciso de uma conta?",
+        "Não. Comece agora e seu rirekisho fica salvo neste navegador. Uma conta dá a cada pessoa que entra neste navegador a sua própria cópia, com login em duas etapas opcional. O CV continua no aparelho, então num computador compartilhado, apague-o quando terminar.",
       ],
       [
         "As empresas aceitam rirekisho digitado?",
@@ -866,7 +866,7 @@ const es: LandingText = {
     h1: "Tu trabajo en Japón empieza con *una página*.",
     sub: "Responde en inglés. Japan CV Builder escribe tu rirekisho {(履歴書)} en el japonés que esperan los reclutadores, revisa cada casilla y lo imprime en A4.",
     cta: "Crear mi rirekisho gratis",
-    promise: "Gratis. Sin tarjeta. Funciona en el móvil.",
+    promise: "Gratis. Sin registro. Funciona en el móvil.",
     pickerLabel: "Mira un rirekisho de ejemplo de alguien de",
     pickerAria: "Mostrar un ejemplo de",
     notesAria: (c) => `Lo que la app escribió para el ejemplo de ${c}`,
@@ -978,8 +978,8 @@ const es: LandingText = {
     items: [
       ["¿De verdad es gratis?", "Sí. Crear, guardar e imprimir tu rirekisho no cuesta nada."],
       [
-        "¿Por qué necesito una cuenta?",
-        "Mantiene separado el rirekisho de cada persona en un ordenador compartido. Puedes activar el inicio de sesión en dos pasos para más protección.",
+        "¿Necesito una cuenta?",
+        "No. Empieza ya y tu rirekisho se guarda en este navegador. Una cuenta da a cada persona que inicia sesión en este navegador su propia copia, con inicio de sesión en dos pasos opcional. El CV sigue en el dispositivo, así que en un ordenador compartido, bórralo al terminar.",
       ],
       [
         "¿Las empresas aceptan un rirekisho hecho a ordenador?",
@@ -1025,7 +1025,7 @@ const id: LandingText = {
     h1: "Pekerjaanmu di Jepang dimulai dari *satu halaman*.",
     sub: "Jawab dalam bahasa Inggris. Japan CV Builder menulis rirekisho {(履歴書)} kamu dalam bahasa Jepang yang diharapkan perekrut, memeriksa setiap kolom, dan mencetaknya di A4.",
     cta: "Buat rirekisho gratis",
-    promise: "Gratis. Tanpa kartu. Bisa di HP.",
+    promise: "Gratis. Tanpa daftar. Bisa di HP.",
     pickerLabel: "Lihat contoh rirekisho orang dari",
     pickerAria: "Tampilkan contoh dari",
     notesAria: (c) => `Yang ditulis aplikasi untuk contoh dari ${c}`,
@@ -1136,8 +1136,8 @@ const id: LandingText = {
     items: [
       ["Benar-benar gratis?", "Ya. Membuat, menyimpan, dan mencetak rirekisho tidak dipungut biaya."],
       [
-        "Kenapa perlu akun?",
-        "Akun memisahkan rirekisho tiap orang di komputer bersama. Kamu bisa mengaktifkan login dua langkah untuk perlindungan tambahan.",
+        "Apakah perlu akun?",
+        "Tidak. Langsung mulai, dan rirekisho-mu tersimpan di browser ini. Akun memberi setiap orang yang masuk di browser ini salinannya sendiri, dengan login dua langkah opsional. CV tetap ada di perangkat, jadi di komputer bersama, hapus setelah selesai.",
       ],
       [
         "Apakah perusahaan menerima rirekisho yang diketik?",
@@ -1183,7 +1183,7 @@ const zh: LandingText = {
     h1: "你在日本的工作，从*一页纸*开始。",
     sub: "用英文回答。Japan CV Builder 会用招聘方期待的日文写好你的履历书 {(履歴書)}，检查每一栏，并用 A4 打印。",
     cta: "免费制作我的履历书",
-    promise: "免费。无需信用卡。手机也能用。",
+    promise: "免费。无需注册。手机也能用。",
     pickerLabel: "查看这些国家的人的履历书示例：",
     pickerAria: "显示示例",
     notesAria: (c) => `应用为来自${c}的示例写的内容`,
@@ -1284,7 +1284,8 @@ const zh: LandingText = {
     title: "常见问题",
     items: [
       ["真的免费吗？", "是的。制作、保存和打印履历书都不收费。"],
-      ["为什么需要账户？", "在共用电脑上，账户让每个人的履历书互相分开。你还可以开启两步验证，多一层保护。"],
+      ["需要注册账户吗？",
+        "不需要。可以直接开始，履历书会保存在这个浏览器里。注册账户后，在这个浏览器登录的每个人都有自己的一份，还可以开启两步验证。简历仍然保存在设备上，所以在共用电脑上，用完后请删除。"],
       [
         "公司接受打字的履历书吗？",
         "很多公司接受打字或 PDF 版履历书。请查看招聘信息。如果要求手写，可以把这份当作草稿。",

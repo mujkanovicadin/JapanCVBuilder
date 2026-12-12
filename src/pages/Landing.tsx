@@ -232,7 +232,7 @@ function Hero({
             </a>
           ) : (
             <>
-              <a className="btn primary big" href="/signup" onClick={linkTo("/signup")}>
+              <a className="btn primary big" href="/app" onClick={linkTo("/app")}>
                 {t.hero.cta}
               </a>
               <a className="text-link" href="/login" onClick={linkTo("/login")}>
@@ -647,7 +647,7 @@ export function Landing({ auth, lang = "en" }: { auth: AuthState; lang?: Lang })
               <a className="text-link" href="/login" onClick={linkTo("/login")}>
                 {t.nav.login}
               </a>
-              <a className="btn primary" href="/signup" onClick={linkTo("/signup")}>
+              <a className="btn primary" href="/app" onClick={linkTo("/app")}>
                 {t.nav.startFree}
               </a>
             </>
@@ -683,7 +683,7 @@ export function Landing({ auth, lang = "en" }: { auth: AuthState; lang?: Lang })
           </div>
           <h2 id="closing-title">{rich(t.closing.title)}</h2>
           <p>{t.closing.body}</p>
-          <a className="btn primary big" href={ready ? "/app" : "/signup"} onClick={linkTo(ready ? "/app" : "/signup")}>
+          <a className="btn primary big" href="/app" onClick={linkTo("/app")}>
             {ready ? t.nav.open : t.hero.cta}
           </a>
         </section>
@@ -691,7 +691,9 @@ export function Landing({ auth, lang = "en" }: { auth: AuthState; lang?: Lang })
 
       <footer className="site-foot">
         <span>{rich(t.foot.line)}</span>
-        <a href="#privacy">{t.foot.privacy}</a>
+        <a href="/privacy" onClick={linkTo("/privacy")}>
+          {t.foot.privacy}
+        </a>
         <a href="https://github.com/mujkanovicadin/JapanCVBuilder">{t.foot.source}</a>
       </footer>
     </div>

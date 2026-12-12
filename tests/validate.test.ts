@@ -48,4 +48,27 @@ describe("parseRirekisho", () => {
     expect(() => parseRirekisho("{}")).toThrow("not a Japan CV Builder file");
     expect(() => parseRirekisho("not json")).toThrow("not valid JSON");
   });
+  it("drops a photo that is a web address instead of an embedded image", () => {
+    const file = { ...sampleRirekisho(), photo: "https://tracker.example/pixel.png" };
+    expect(parseRirekisho(JSON.stringify(file)).photo).toBe("");
+    const ok = { ...sampleRirekisho(), photo: "data:image/jpeg;base64,/9j/4AAQ" };
+    expect(parseRirekisho(JSON.stringify(ok)).photo).toBe(ok.photo);
+  });
+  it("turns wrong types into safe defaults instead of crashing the page", () => {
+    const bad = {
+      version: 1,
+      name: { evil: true },
+      dateStyle: "klingon",
+      birthDate: { year: "x" },
+      education: [null, "text", { school: 42, level: "space", start: { year: 2020, month: 13 } }],
+      work: [{ company: "Sample Co.", current: "yes" }],
+    };
+    const r = parseRirekisho(JSON.stringify(bad));
+    expect(r.name).toBe("");
+    expect(r.dateStyle).toBe("western");
+    expect(r.birthDate).toBeNull();
+    expect(r.education).toHaveLength(1);
+    expect(r.education[0]).toMatchObject({ school: "", level: "highschool", start: null });
+    expect(r.work[0]).toMatchObject({ company: "Sample Co.", current: false, employmentType: "fulltime" });
+  });
 });
